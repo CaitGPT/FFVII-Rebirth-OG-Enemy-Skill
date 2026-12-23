@@ -24,6 +24,21 @@
 2. Let the enemy hit that character with the skill. The game shows "Learned", over the character you are controlling.
 3. The skill is in the Abilities list of everyone with the Materia at once, in the same fight.
 
+The eight new skills carry the names Rebirth gives those attacks, and some differ from 1997:
+
+| Skill | 1997 name | Learned from |
+| --- | --- | --- |
+| Goblin Beatdown | Goblin Punch | Kid G |
+| Toadfrog Tune | Frog Song | Pastel Amphidex |
+| Incinerate | Flame Thrower | Dragon |
+| Saturation Attack | Matra Magic | Modded Sweeper, Deathwheel |
+| Trine | Trine | Materia Guardian |
+| Beta | Beta | Midgardsormr |
+| Roulette | Roulette | Two Face |
+| Doom | Death Sentence | Gi Nattak |
+
+The [README](../README.md#the-new-skills) says what each one does.
+
 Things to know:
 
 - Guarding is fine. Being knocked out is fine too, unless you change the setting.
