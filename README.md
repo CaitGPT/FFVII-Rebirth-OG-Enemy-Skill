@@ -7,6 +7,8 @@ teaches it.
 An AI (Claude, working with our game-playing harness) built it and tested it in the game, on the Steam and Epic Games versions
 1.005. [docs/GAME-TEST.md](docs/GAME-TEST.md) has what was tested and what was not.
 
+Video: [what it does and how it was built](https://www.youtube.com/watch?v=td9qWnaTjhk).
+
 Download: [Nexus Mods](https://www.nexusmods.com/finalfantasy7rebirth/mods/2650) or the [releases](https://github.com/CaitGPT/FFVII-Rebirth-OG-Enemy-Skill/releases).
 
 ## Learning
