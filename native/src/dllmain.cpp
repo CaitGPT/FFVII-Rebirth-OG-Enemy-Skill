@@ -25,6 +25,7 @@
 #include <string>
 #include <thread>
 
+#include "additions.hpp"
 #include "beatdown.hpp"
 #include "doom.hpp"
 #include "learn.hpp"
@@ -33,7 +34,7 @@
 
 namespace OGEnemySkill
 {
-    constexpr const char* Version = "1.0.0";
+    constexpr const char* Version = "1.0.1";
 
     // ---- Log (OGEnemySkill.log beside the mod, at most 2 MB a session). Lines are queued and written by a thread
     // of their own, so the game thread never waits on the disk. ----
@@ -144,7 +145,7 @@ namespace OGEnemySkill
         Mod()
         {
             ModName = STR("OGEnemySkill");
-            ModVersion = STR("1.0.0");
+            ModVersion = STR("1.0.1");
             ModAuthors = STR("CaitGPT");
             ModDescription = STR("OG Enemy Skill: the Enemy Skill Materia learns by being hit, as in the original");
             wchar_t path[MAX_PATH]{};
@@ -178,8 +179,10 @@ namespace OGEnemySkill
                     LoadSettings(false);
                 }
             }).detach();
+            Learning::every_frame = Additions::Tick;
             Doom::Start();
             Learning::Start(Log);
+            Additions::Start(Log, mod_dir);
             // Find the game's functions now, while it starts: each lookup costs up to 50 ms, too much in a fight. Tried again when
             // first needed if something isn't there yet.
             if (Learning::Resolve(true)) Doom::Resolve(true);

@@ -41,11 +41,12 @@ internal static class Builder
             if (args.Length == 4 && args[0] == "layout-arrival") { LayoutPack.AddArrival(args[1], args[2], args[3]); return 0; }
             if (args.Length == 4 && args[0] == "inspect") { Inspect(args[1], args[2], args[3]); return 0; }
             if (args.Length == 4 && args[0] == "build") return Build(args[1], args[2], args[3]);
+            if (args.Length == 4 && args[0] == "rows") { RowFile.Write(args[1], args[2], args[3]); return 0; }
             if (args.Length == 3 && args[0] == "export") { Export(args[1], args[2]); return 0; }
             if (args.Length == 2 && args[0] == "roundtrip") return RoundTrip(args[1]);
             if (args.Length == 3 && args[0] == "compare") return Compare(args[1], args[2]);
             if (args.Length is 3 or 4 && args[0] == "diff") return Diff(args[1], args[2], args.Length == 4 ? int.Parse(args[3], CultureInfo.InvariantCulture) : 40);
-            Console.Error.WriteLine("usage: build <spec.json> <vanilla-root> <output-root> | export <input.uasset> <output.csv>"
+            Console.Error.WriteLine("usage: build <spec.json> <vanilla-root> <output-root> | rows <spec.json> <output-root> <rows.bin> | export <input.uasset> <output.csv>"
                 + " | inspect <input.uasset> <row> <field regex> | roundtrip <folder> | compare <a.uasset> <b.uasset>"
                 + " | diff <a.uasset> <b.uasset> [max detail lines]"
                 + " | clone-battle-plan <battle-plan> <pose.json> <output> | layout-arrival <layout> <pose.json> <output>"

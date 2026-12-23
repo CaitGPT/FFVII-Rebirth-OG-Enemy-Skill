@@ -45,6 +45,11 @@ namespace OGEnemySkill::Sites
     constexpr const char* DamageFormulaPattern = "48 89 5C 24 08 4C 89 4C 24 20 4C 89 44 24 18 55 56 57 41 54 41 55 41 56 41 57 48 8D 6C 24 A0 B8 60 01 00 00";
     constexpr const char* TextLookupPattern = "48 89 5C 24 10 48 89 4C 24 08 55 56 57 41 54 41 55 41 56 41 57 48 8B EC B8 70 00 00 00 E8 ?? ?? ?? ?? 48 2B E0 8B 41 64";
     constexpr size_t DamageFormulaSteal = 5, TextLookupSteal = 5;
+    // For our rows (additions.hpp): RegisterTables(slot, id, level) adds the tables a level brings to the game's lists. It starts with a test and a jump
+    // when there is no level; the detour starts at the first instruction after those (+9), where the arguments are still in place. Its twin, which takes
+    // them out again, differs in that jump's length.
+    constexpr const char* RegisterTablesPattern = "4D 85 C0 0F 84 CE 04 00 00 48 89 54 24 10 88 4C 24 08 55 53 56 57 41 54 41 55 41 56 41 57 48 8D 6C 24 E1 B8 D8 00 00 00";
+    constexpr size_t RegisterTablesAt = 9, RegisterTablesSteal = 5;
     enum SiteIndex { SaveData, LearnEnemySkill, SkillUnlearned };
     constexpr size_t ListDispAt = 0x3A;   // SkillUnlearned + 0x37: 48 8D 90 <disp32> (lea rdx,[rax+disp32])
 

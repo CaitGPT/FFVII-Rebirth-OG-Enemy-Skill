@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.1
+
+- Fixed: the game crashed ("Fatal error!") in Combat Settings, Set Shortcuts, when another mod replaced the game's ability table, as Cloud Unleashed
+  and Ultimate Soldier do.
+- The mod no longer replaces any file of the game. It adds its skills and animations while the game runs, on top of whatever other mods
+  changed, so it now works beside Cloud Unleashed and Ultimate Soldier.
+- To update, extract the new zip over the old version.
+
 ## 1.0.0
 
 First release.

@@ -1,4 +1,4 @@
-OG Enemy Skill 1.0.0 (FINAL FANTASY VII REBIRTH)
+OG Enemy Skill 1.0.1 (FINAL FANTASY VII REBIRTH)
 
 The Enemy Skill Materia learns an enemy's skill when it hits you, as in the 1997 game. Eight Enemy Skills from that game are
 added, each with the moves, effects and sounds of the enemy that teaches it.

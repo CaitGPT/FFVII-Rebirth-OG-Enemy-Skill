@@ -66,6 +66,9 @@ def main():
                 good = text[starts[0] + 0x37:starts[0] + 0x3A] == b"\x48\x8D\x90" and 0x1000 <= disp <= 0xBF000
                 print(f"  {'learned list':20} save block +{hex(disp)}" + ("" if good else " (NOT a lea rdx,[rax+disp32] in range)"))
                 ok &= good
+        m = re.search(r'RegisterTablesPattern = "([0-9A-F? ]+)"', SRC); starts = [x.start() for x in regex(m.group(1)).finditer(text)]
+        print(f"  {'RegisterTables':20} {len(starts)} match(es) " + ", ".join(hex(base + va + s) for s in starts[:4]))
+        ok &= len(starts) == 1
         gt = (ROOT / "native" / "src" / "game_thread.hpp").read_text(encoding="utf-8")
         flush_pat = re.search(r'FlushPattern =\s*"([0-9A-F? ]+)"', gt).group(1)
         starts = [m.start() for m in regex(flush_pat).finditer(text)]

@@ -43,6 +43,25 @@ moment of the hit, as much as the swing before it.
 **Cost.** Sixty-second windows in the field and in a fight, with and without the mod: 30 fps and no stall in each. The first Trine ever
 used held the game for 2.9 s; the next start of the game did not.
 
+## 1.0.1 beside other mods (2026-12-23)
+
+| What | Result |
+| --- | --- |
+| 1.0.0 alone: Combat Settings, Set Shortcuts, the whole abilities list, on four characters | No crash |
+| 1.0.0 beside Cloud Unleashed 1.0.0: the same | "Fatal error!", as reported |
+| 1.0.1 beside Cloud Unleashed 1.0.0: the same, Goblin Beatdown put on a shortcut | Pass |
+| 1.0.1 beside Ultimate Soldier 2.5.2: the same for Cloud and Tifa, and again after loading another save | Pass |
+| 1.0.1 beside Ultimate Soldier, against Titan: all eight new skills by Cloud, three each by Tifa and Aerith | Pass |
+| 1.0.1 alone, against Titan: Goblin Beatdown, Roulette, Toadfrog Tune and Incinerate by Barret | Pass |
+| 1.0.1 on Epic, beside Junon Colosseum, Simulator Upgrade, No Popups and Battle Meters: Goblin Beatdown put on a shortcut | Pass |
+
+| The mod removed, a save with Goblin Beatdown learned: the same menu | Pass, on Epic |
+
+Five starts on Steam and four on Epic were clean. One more, the first on Epic, ended by itself during start-up; we don't know why, and it did not happen
+again. The Steam fights ran on the build before the last, which differs only in log lines.
+
+The rows add 16 ms to the start of the game, once. The 63 animations take 0.1 to 0.3 s in all, within seconds of the start.
+
 ## Not tested
 
 - Learning Sonic Boom, Mind Blast, Soothing Breeze and Gorgon Shield from their enemies. They did not use those skills while we watched,
@@ -52,4 +71,6 @@ used held the game for 2.9 s; the next start of the game did not.
 - Japanese on the screen, and the other languages.
 - A 3-bar Doom at its full 99,999 against a boss with that much HP left, and Doom with Genji Gloves.
 - Every enemy and every story battle.
-- Other people's mods that change the same tables.
+- 1.0.1: learning from a real enemy (the code for it is 1.0.0's), and the skills cast on Epic.
+- Removing the mod while one of its skills is on a shortcut.
+- Other mods that change the same tables, besides the two above, and a mod manager such as Vortex.

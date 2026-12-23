@@ -101,6 +101,7 @@ namespace OGEnemySkill::Learning
     // Our own skills' hits (doom.hpp): asked first about every hit, served with the queue.
     inline bool (*our_hit)(uint64_t ability, uint64_t source, uint64_t victim, uint64_t causer) = nullptr;
     inline void (*serve_ours)() = nullptr;
+    inline void (*every_frame)() = nullptr;                     // additions.hpp, at each frame safe point
     inline bool (*ours_waiting)() = nullptr;                    // under mutex
     inline thread_local bool inside = false;                    // our own ProcessEvent calls
     struct Inside { bool was; Inside() : was(inside) { inside = true; } ~Inside() { inside = was; } };
@@ -512,9 +513,9 @@ namespace OGEnemySkill::Learning
                 if (!inside && settings.after_battle) { battle_ended = true; work = true; }
                 return;
             }
-            if (!work.load(std::memory_order_relaxed)) return;
             if (!n || (n != receive_tick && n != modify_camera) || inside) return;
-            ServeNow(true);
+            if (work.load(std::memory_order_relaxed)) ServeNow(true);
+            if (every_frame) every_frame();
         });
         Hook::RegisterProcessEventPostCallback([](UObject*, UFunction* function, void*) {
             if (!function || NameIndex(function) != take_damage || inside || !work.load(std::memory_order_relaxed)) return;

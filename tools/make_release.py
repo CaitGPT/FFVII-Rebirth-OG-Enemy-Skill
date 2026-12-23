@@ -1,4 +1,4 @@
-"""Build the release zip from the built files: python tools/make_release.py <folder with OGEnemySkill_P.pak/.ucas/.utoc> [--dll build/native/Release/main.dll]
+"""Build the release zip from the built files: python tools/make_release.py <folder with OGEnemySkill_P.pak/.ucas/.utoc and rows.bin> [--dll build/native/Release/main.dll]
 
 It lays the files out so that a player extracts the zip into the game folder, prints every file's hash, and refuses to overwrite a zip of
 the same version (move that one aside first)."""
@@ -9,7 +9,7 @@ version = json.loads((R / "package/End/Mods/OGEnemySkill/reFramework.json").read
 out = R / "build/release" / f"OGEnemySkill-v{version}.zip"
 if out.exists(): sys.exit(f"{out} exists already")
 files = [(p.relative_to(R / "package").as_posix(), p) for p in sorted((R / "package/End").rglob("*")) if p.is_file()]
-files += [("End/Binaries/Win64/ue4ss/Mods/OGEnemySkill/dlls/main.dll", pathlib.Path(a.dll))]
+files += [("End/Binaries/Win64/ue4ss/Mods/OGEnemySkill/dlls/main.dll", pathlib.Path(a.dll)), ("End/Binaries/Win64/ue4ss/Mods/OGEnemySkill/rows.bin", pathlib.Path(a.pak) / "rows.bin")]
 files += [(f"End/Content/Paks/~mods/OGEnemySkill_P.{x}", pathlib.Path(a.pak) / f"OGEnemySkill_P.{x}") for x in ("pak", "ucas", "utoc")]
 files += [("README-OGEnemySkill.txt", R / "tools/README-in-zip.txt"), ("LICENSE-OGEnemySkill.txt", R / "LICENSE")]
 if version not in (R / "tools/README-in-zip.txt").read_text(encoding="utf-8"): sys.exit("README-in-zip.txt names another version")

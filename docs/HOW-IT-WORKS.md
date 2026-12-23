@@ -78,7 +78,7 @@ code; unknown displacements are wildcards. If any pattern fails, the mod stays o
 
 A skill the game doesn't have needs rows in six tables (Doom in a seventh, for its status), plus the enemy's own animation, effects and sounds. The tables are
 below; the animation side is in [ANIMATION-RESEARCH.md](ANIMATION-RESEARCH.md). `tools/Build-OGEnemySkillPak.ps1`
-(DataBuilder, then `tools/anim/pack.py`) builds both into one pak:
+builds both: DataBuilder makes the rows (`rows.bin`), `tools/anim/pack.py` the pak with the animations.
 
 | Table | Why |
 | --- | --- |
@@ -89,12 +89,24 @@ below; the animation side is in [ANIMATION-RESEARCH.md](ANIMATION-RESEARCH.md). 
 | `BattleStatusChange` | Doom only: our four versions of the status. |
 | `EnemyBookBattleAbility`, `EnemyBookBattleDamageSource` | Slim copies the game keeps of every Enemy Skill row (name, damage source, the damage's property), so ours are copied too. |
 
-New rows in all but `BattleAbilityResource` loaded and worked in the game on 2026-12-21. The pak replaces the seven tables
-and the party's seven battle motion sets whole, so another mod that replaces one of them conflicts with this one; none
-of our own mods does.
+### Added in memory, so no file is replaced
 
-The native part needs no pak. With the pak missing, the new skills' row names don't exist in the game, and the mod
-logs "the game has no M_CMD_003_atk008_01" and skips the skill.
+A mod can only replace a table or a motion set as a whole file, and the game reads one copy of each. Version 1.0.0 replaced seven tables and the party's
+seven motion sets. Beside Cloud Unleashed, which replaces `BattleAbility`, the Materia's list had our skills and the ability table didn't: the game crashed
+when Combat Settings looked them up. Since 1.0.1 the pak holds only new files, and the native part (`native/src/additions.hpp`) adds to what is loaded:
+
+- **Rows** (`tables.hpp`). A loaded table is one block of memory: keys, buckets, columns, rows, with pointers relative to where they stand. The mod builds a new
+  block with the game's rows and ours, checks that every key is found through its bucket, and gives the table asset the new block. The old one stays, so
+  nothing that still points into it breaks. The columns are matched by name; if one is missing or of another type, the table is left alone and the
+  log says so.
+- **When.** The game registers its core tables once at start-up and then builds its own lists from them. The mod takes over that routine (pattern `4D 85 C0 0F 84
+  CE 04 00 00`) to add the rows just before it. If the mod starts later than that, it adds them at once. Both orders happen: the first on our Epic copy, the
+  second on our Steam copy.
+- **Animations** (`animset.hpp`). The game looks an animation up by name in the character's motion set each time it plays one. The 63 clips are loaded once after
+  start-up and kept. Twice a second the mod looks whether a party member's set has been loaded, and adds our nine entries to its map.
+
+`tests/tables_check.py` runs the same code on table files: on the game's own the result is what DataBuilder makes, and on another mod's it is that mod's rows,
+unchanged, and ours.
 
 **Goblin Beatdown** (`M_CMD_003_atk008_01`), learned from Kid G's attack of the same name (`EN0201_00_GoblinPunch`):
 

@@ -18,7 +18,9 @@
 7. With the pak's Work folder and the clips it was built from (tools/anim/check_clips.py): the new packages can be read
    the way the game's loader reads them, every fist is out where a target stands when the hit comes, every sound and
    effect exists in its enemy's own bank or pack, and Doom's thrust and Roulette's faces are where they should be.
-8. The settings page for reLink and the INI name the same settings, the code reads every one, and both show the code's defaults.
+8. With a built animset_test.exe and tables_test.exe: our entries in a motion set, and our rows in the game's tables (and with --other-tables in other
+   mods'), added in memory by the mod's own code and compared with what DataBuilder makes (tests/tables_check.py).
+9. The settings page for reLink and the INI name the same settings, the code reads every one, and both show the code's defaults.
 Steps whose inputs are missing are reported as skipped, not passed.
 """
 import argparse, copy, gzip, hashlib, json, os, pathlib, struct, subprocess, sys, tempfile
@@ -162,6 +164,7 @@ def main():
     ap.add_argument("--tables")
     ap.add_argument("--library", default=CONFIG.get("SaveLibrary", ""))
     ap.add_argument("--pak", default=CONFIG.get("BuildRoot", str(ROOT / "build" / "pak")))
+    ap.add_argument("--other-tables", action="append", default=[], help="a folder of another mod's .uasset tables; may be given more than once")
     a = ap.parse_args()
 
     args = [sys.executable, str(ROOT / "tools" / "gen_skills.py"), "--check"] + (["--tables", a.tables] if a.tables else [])
@@ -207,6 +210,19 @@ def main():
         report(f"rule_test (Goblin Beatdown's rule, its detour, {len(exes)} executable(s))", code == 0, "" if code == 0 else out.strip())
     else:
         report("rule_test", None, "not built")
+
+    animset, tables, pak = RULE_TEST.with_name("animset_test.exe"), RULE_TEST.with_name("tables_test.exe"), pathlib.Path(a.pak)
+    if animset.exists():
+        code, out = run([str(animset)])
+        report("animset_test (our entries in a motion set)", code == 0, "" if code == 0 else out.strip())
+    else:
+        report("animset_test", None, "not built")
+    if tables.exists() and (pak / "Package" / "rows.bin").exists():
+        resident = pathlib.Path("End") / "Content" / "DataObject" / "Resident"
+        code, out = run([sys.executable, str(ROOT / "tests" / "tables_check.py"), str(tables), str(pak / "Package" / "rows.bin"), str(pak / "Staging" / resident), str(pak / "Base" / resident)] + a.other_tables)
+        report(f"tables_test (our rows in the game's tables{f' and {len(a.other_tables)} other mods' if a.other_tables else ''}, in memory)", code == 0, "" if code == 0 else out.strip())
+    else:
+        report("tables_test", None, "not built, or no rows.bin")
 
     check_settings()
     check_pak_rules()

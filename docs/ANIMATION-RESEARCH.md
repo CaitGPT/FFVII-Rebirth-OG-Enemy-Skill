@@ -141,8 +141,9 @@ it, Epic.
 
 ## Limits
 
-- The pak replaces the seven motion sets whole, so it conflicts with any mod that edits them (Nexus 1080 does).
-  Adding the entries at runtime from the native part would avoid that; not tried.
+- Up to 1.0.0 the pak replaced the seven motion sets whole, and conflicted with any mod that edits them (Nexus 766 and 1080 do). Since 1.0.1 the native
+  part adds the entries while the game runs (HOW-IT-WORKS.md). Both mods also give Cloud another skeleton file; its bones and their order are the
+  game's, so our clips fit it.
 - The game keeps the first registration it reads for a file that two containers register. Mods mount first, so ours
   should win.
 

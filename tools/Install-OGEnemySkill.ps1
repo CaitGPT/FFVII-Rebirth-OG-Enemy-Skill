@@ -2,11 +2,12 @@ param(
     [ValidateSet('Install', 'Uninstall', 'Status')] [string]$Mode = 'Status',
     [Parameter(Mandatory = $true)] [string]$Game,
     [string]$NativeDll = (Join-Path (Split-Path $PSScriptRoot -Parent) 'build\native\Release\main.dll'),
+    [string]$Rows = (Join-Path (Split-Path $PSScriptRoot -Parent) 'build\pak\Package\rows.bin'),
     [switch]$Dev,
     [string]$Backup = (Join-Path (Split-Path $PSScriptRoot -Parent) 'build\backups')
 )
 # Installs OG Enemy Skill (C++) into a game's UE4SS Mods folder. From Mastering Materia's installer.
-#   -Mode Install   copies the DLL, adds "OGEnemySkill : 1" above "Keybinds" in mods.txt (mods.txt backed up first)
+#   -Mode Install   copies the DLL and rows.bin (-Rows: where Build-OGEnemySkillPak.ps1 put it), adds "OGEnemySkill : 1" above "Keybinds" in mods.txt (mods.txt backed up first)
 #   -Mode Uninstall removes the folder and the line (mods.txt backed up first)
 #   -Mode Status    shows what is installed and the hashes
 #   -Dev            also writes dev.txt: enables the TEST-ONLY learn.txt. Never for a release.
@@ -31,9 +32,11 @@ if ($Mode -ne 'Status' -and (Get-Process ff7rebirth_ -ErrorAction SilentlyContin
 switch ($Mode) {
     'Install' {
         if (-not (Test-Path -LiteralPath $NativeDll)) { throw "Build the mod first: $NativeDll" }
+        if (-not (Test-Path -LiteralPath $Rows)) { throw "Build the pak first, or give -Rows: $Rows" }
         Save-ModsTxt
         New-Item -ItemType Directory -Force (Join-Path $cpp 'dlls') | Out-Null
         Copy-Item -LiteralPath $NativeDll (Join-Path $cpp 'dlls\main.dll') -Force
+        Copy-Item -LiteralPath $Rows (Join-Path $cpp 'rows.bin') -Force
         # The settings and their reLink page. An INI the player has changed stays.
         $page = Join-Path $Game 'End\Mods\OGEnemySkill'
         New-Item -ItemType Directory -Force $page | Out-Null

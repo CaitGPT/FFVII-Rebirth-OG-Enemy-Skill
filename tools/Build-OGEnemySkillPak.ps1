@@ -9,13 +9,11 @@ param(
     # Machine paths, JSON (default tools\build-config.local.json; see build-config.example.json).
     [string]$ConfigPath = $null
 )
-# The new skills' table rows, animations and effect links, as a pak. DataBuilder writes the tables (as in No Popups);
-# tools\anim\pack.py adds the clips, the party's motion sets and the ability resources that tools\anim made, and
-# writes the container (retoc, with Rebirth's 16-byte prefix: Junon Colosseum's recipe, which loads on Steam and Epic).
-# The pak replaces seven whole tables (below) and the seven party members' battle motion sets; any other mod that
-# replaces one of them conflicts with it.
-# The native part (main.dll, tools\Install-OGEnemySkill.ps1) works with or without the pak: with it, it can also
-# teach the skills the pak adds.
+# The new skills' data, in two parts, neither of which replaces a file of the game:
+# - rows.bin: the new table rows. DataBuilder makes the seven tables with them (Staging, as in No Popups), checks them, and writes only the
+#   new rows for the native part, which adds them to the game's tables in memory (native\src\additions.hpp). It goes beside the mod's dlls folder.
+# - OGEnemySkill_P: the clips and the ability resources that tools\anim made, all new files, in one container (tools\anim\pack.py; retoc, with
+#   Rebirth's 16-byte prefix: Junon Colosseum's recipe, which loads on Steam and Epic). The native part adds the clips to the party's motion sets.
 
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version 2
@@ -84,7 +82,10 @@ function Invoke-Build {
         & dotnet $Builder compare (Join-Path $base $relative) (Join-Path $staging $relative) | Write-Host
     }
 
-    & $Config.Python (Join-Path $PSScriptRoot 'anim\pack.py') $staging (Join-Path $Config.BuildRoot 'Work') $Package $PackageName | Write-Host
+    & dotnet $Builder rows $Spec $staging (Join-Path $Package 'rows.bin') | Write-Host
+    if ($LASTEXITCODE -ne 0) { throw "rows.bin failed ($LASTEXITCODE)" }
+
+    & $Config.Python (Join-Path $PSScriptRoot 'anim\pack.py') (Join-Path $Config.BuildRoot 'Work') $Package $PackageName | Write-Host
     if ($LASTEXITCODE -ne 0) { throw "pack.py failed ($LASTEXITCODE)" }
 
     $manifest = [ordered]@{
@@ -96,7 +97,7 @@ function Invoke-Build {
             [ordered]@{ Path = $_.FullName.Substring($staging.Length + 1); SHA256 = (Get-Sha $_.FullName) } })
         Animations = @(Get-ChildItem -LiteralPath (Join-Path $Config.AnimWork 'build\End') -Recurse -File | Where-Object { $_.BaseName -ne 'Battle00' } | ForEach-Object {
             [ordered]@{ Path = $_.FullName.Substring((Join-Path $Config.AnimWork 'build').Length + 1); SHA256 = (Get-Sha $_.FullName) } })
-        Files = @(Get-Triplet $Package | ForEach-Object {
+        Files = @((Get-Triplet $Package) + (Join-Path $Package 'rows.bin') | ForEach-Object {
             [ordered]@{ Name = Split-Path $_ -Leaf; Length = (Get-Item -LiteralPath $_).Length; SHA256 = (Get-Sha $_) } })
     }
     $manifest | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $Package 'manifest.json') -Encoding utf8
@@ -116,7 +117,7 @@ function Invoke-Install {
     $modsDir = Get-ModsDir
     $manifest = Get-Content -LiteralPath (Join-Path $Package 'manifest.json') -Raw | ConvertFrom-Json
     New-Item -ItemType Directory -Path $modsDir -Force | Out-Null
-    foreach ($file in $manifest.Files) {
+    foreach ($file in @($manifest.Files | Where-Object Name -ne 'rows.bin')) {
         $source = Join-Path $Package $file.Name
         if ((Get-Sha $source) -ne $file.SHA256) { throw "Built $($file.Name) does not match its manifest" }
         if ($PSCmdlet.ShouldProcess($modsDir, "Copy $($file.Name)")) {

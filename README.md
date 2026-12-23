@@ -74,14 +74,14 @@ seconds.
 See [docs/GUIDE.md](docs/GUIDE.md) or the [one-minute video](https://www.youtube.com/shorts/ulY9Iq4ARwE). In short: UE4SS 3.0.1 for FF7 Rebirth and our UE4SS fix for 1.005, then extract the zip into the
 game folder.
 
-The pak replaces seven tables (`LearningSkill`, `BattleAbility`, `BattleAbilityResource`, `BattleDamageSource`, `BattleStatusChange`,
-`EnemyBookBattleAbility`, `EnemyBookBattleDamageSource`) and the party's battle motion sets. A mod that replaces one of them conflicts
-with it.
+The mod replaces none of the game's files. Its skills and animations are added to the game's own while it runs, so it works beside mods that change
+abilities or battle animations. Tested with [Cloud Unleashed](https://www.nexusmods.com/finalfantasy7rebirth/mods/766) and
+[Ultimate Soldier](https://www.nexusmods.com/finalfantasy7rebirth/mods/1080).
 
 ## Build it
 
 - The mod: `native/Build.ps1` builds the UE4SS C++ mod.
-- The pak: `tools/Build-OGEnemySkillPak.ps1 -Mode Build` makes the tables, animations and effect links from your own game files.
+- The pak: `tools/Build-OGEnemySkillPak.ps1 -Mode Build` makes the new table rows (`rows.bin`) and the pak with the animations and effect links from your own game files.
 - Both read machine paths from `tools/build-config.local.json` (see `build-config.example.json`).
 - `python tests/test_offline.py` runs the tests that need no game.
 

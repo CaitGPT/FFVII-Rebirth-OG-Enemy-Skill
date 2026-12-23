@@ -47,3 +47,11 @@ target_compile_definitions(save_test PRIVATE NOMINMAX)
 add_executable(rule_test "test/rule_test.cpp")
 target_compile_features(rule_test PRIVATE cxx_std_20)
 target_compile_definitions(rule_test PRIVATE NOMINMAX)
+
+# Offline check of the rows added to the game's tables in memory (native/test, tests/tables_check.py); not shipped.
+add_executable(tables_test "test/tables_test.cpp")
+target_compile_features(tables_test PRIVATE cxx_std_20)
+target_compile_definitions(tables_test PRIVATE NOMINMAX)
+add_executable(animset_test "test/animset_test.cpp")
+target_compile_features(animset_test PRIVATE cxx_std_20)
+target_compile_definitions(animset_test PRIVATE NOMINMAX)

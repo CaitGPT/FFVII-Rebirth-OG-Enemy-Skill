@@ -59,11 +59,13 @@ learned.
 The mod writes `OGEnemySkill.log` in `End\Binaries\Win64\ue4ss\Mods\OGEnemySkill\`.
 
 - No log: UE4SS is not running. Look for `UE4SS.log` in the `ue4ss` folder, and check the UE4SS fix.
-- `the game has no M_CMD_003_...`: the three `OGEnemySkill_P` files are missing, or another mod replaces the same tables.
+- `NEW SKILLS OFF`: `rows.bin` is missing beside the log. Extract the zip again.
+- `animation NOT FOUND`: the three `OGEnemySkill_P` files are missing from `~mods`.
+- `NOT ADDED`: a table or motion set isn't as the mod expects, and the line says why. Please open an issue with the log.
 - `functions: ... - ...`: the mod did not find a part of the game it needs and stays off. This is to be expected on a game version it
   doesn't know. Please open an issue with the log.
 
 ## Other mods
 
-It runs beside our other mods. Mods that replace the same tables or the party's battle motion sets conflict with it; the
-[README](../README.md#install) lists them.
+It replaces none of the game's files, so it works beside mods that change abilities or battle animations. We tested it with Cloud Unleashed,
+Ultimate Soldier and our own mods. Version 1.0.0 did replace some, and the game crashed in Combat Settings beside the first two: update to 1.0.1.

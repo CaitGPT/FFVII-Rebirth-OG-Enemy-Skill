@@ -114,6 +114,19 @@ The game plays the sound of an effect only when the enemy itself uses it. Now ea
 
 The lesson is the test. "It makes a sound" was true, and useless.
 
+## The crash beside another mod
+
+On the day of the release a player wrote that the new skills did nothing beside Cloud Unleashed, and that the game died when they changed their
+shortcuts. Our list of what we hadn't tested said "other people's mods that change the same tables".
+
+A mod for this game replaces whole files, and the game reads one copy of each. Our skills stood in the Materia's list. The ability table
+the game read was the other mod's, which had never heard of them. The menu looked one up, found nothing, and the game stopped. With their mod
+installed, we had the same crash in the same menu a few minutes later.
+
+So the mod no longer brings files of its own for these. It waits until the game has loaded its tables, whoever they came from, and adds our rows to
+them in memory. The animations go in the same way. A test compares the result with the files we used to ship: the same, down to the last
+value.
+
 ## Try it yourself
 
 The source is in this repository. It holds no game files; the build reads your own copy of the game. The animation tools are in
