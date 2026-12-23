@@ -1,0 +1,17 @@
+{
+  "cmake": "C:\\path\\to\\cmake.exe (native build)",
+  "python": "C:\\path\\to\\python.exe (native build)",
+  "ue4ssWork": "C:\\path\\to\\the UE4SS 3.0.1 source work folder (native build)",
+  "telemetryExporter": "C:\\path\\to\\ff7r-telemetry-exporter (native build: Prepare-InstalledUe4ssInterface.py)",
+  "GameRoot": "C:\\path\\to\\a FINAL FANTASY VII REBIRTH 1.005 folder (pak build: container header, UnrealReZen --game-dir)",
+  "VanillaRoot": "C:\\path\\to\\the game's exported tables: a folder containing End\\Content\\DataObject\\Resident (pak build)",
+  "AnimWork": "C:\\path\\to\\a folder for everything made from the game's animations (docs\\ANIMATION-RESEARCH.md)",
+  "Aclclip": "C:\\path\\to\\aclclip.exe (animations: decodes and encodes ACL 1.3 tracks)",
+  "Retoc": "C:\\path\\to\\retoc.exe (animations and pak build; the build with Rebirth's container prefix)",
+  "UAssetGUI": "C:\\path\\to\\UAssetGUI.exe (animations)",
+  "UAssetGUIMappings": "the name of the Rebirth mappings file in UAssetGUI",
+  "Blender": "C:\\path\\to\\blender.exe (animations: previews only)",
+  "BuildRoot": "C:\\path\\to\\where the pak is built (default build\\pak)",
+  "OtherGameRoot": "optional: a second copy of the game (Steam beside Epic), for the pattern tests",
+  "SaveLibrary": "optional: a folder of saves, for the save tests"
+}

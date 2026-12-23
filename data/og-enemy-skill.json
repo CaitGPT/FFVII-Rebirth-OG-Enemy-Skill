@@ -1,0 +1,989 @@
+{
+  // OG Enemy Skill: new Enemy Skills as table rows. Every row is a clone of one of
+  // the game's own (cloneFrom); only the listed fields change.
+  // tools\Build-OGEnemySkillPak.ps1 strips these comment lines and runs DataBuilder.
+  //
+  // How the game uses them (docs\HOW-IT-WORKS.md, "New skills"):
+  //   LearningSkill        the Enemy Skill materia's list. The game builds the
+  //                        materia's commands from these rows, and the learn
+  //                        call takes a row name from here.
+  //   BattleAbility        the command: name, help, ATB, animation, effects.
+  //                        Its UniqueId is what a save's learned list stores.
+  //   BattleDamageSource   what the command does on hit.
+  //   BattleAbilityResource  the effect pack and sound bank a command needs. The
+  //                        data asset BattleAbilityResource_<row> (tools\anim)
+  //                        links the two.
+  //   EnemyBook*           slim copies the game keeps of every Enemy Skill row
+  //                        (name and damage source; the damage's Property),
+  //                        so ours are copied too.
+  //
+  // Goblin Beatdown (atk008): Kid G's attack, with his own animation (retargeted
+  // onto each party member, docs\ANIMATION-RESEARCH.md), hit effect and sounds.
+  // Its name is the game's own text ($bt_Goblin_GoblinPunch, "Goblin Beatdown").
+  // Its help key is ours: the native mod answers it (native/src/beatdown.hpp),
+  // so no text table is replaced.
+  // The hit is Tifa's True Strike (one melee blow, 1 ATB, 350 cm) without her
+  // combo bonus, with Kid G's power (300) and hit effect. The effect's category
+  // must be empty ("the skill's own effect pack", as in every Enemy Skill row):
+  // True Strike's 10 looks in the character's pack and finds nothing. While the character who
+  // punches is far enough ahead of the target in HP (native/src/rule.hpp), the
+  // native mod makes the power eight times that. HitBonusParameter 1906008 marks our rows for it;
+  // the game ignores that field while HitBonusType is 0. It is not reflectable
+  // and has no element. Two damage rows because the fist differs: characters who
+  // hold their weapon in the right hand punch with the left (atk008_01), Tifa and
+  // Red XIII with the right (atk008_01_02, which their clips name as "?_02").
+  //
+  // Doom (atk012): Gi Nattak's attack, 1997's Death Sentence. It spends all ATB, by the game's own rule for Barret's Maximum Fury:
+  // an ability with _ATB in its name is cast in the version numbered with the bars the caster has. So there are three, and only the
+  // first is learned. Each has his own effect on the victim (atk012_ATB_n, a light magic hit that also tells the native mod who was
+  // struck, and with how many bars), then the game's own Doom status with its icon and countdown. The status rows are clones of
+  // BSC_DeathSentence that run 30 s instead of 60 and end in our own rows: atk012_02, 100% of its HP (the game's instant death
+  // without the death part, which nearly all resist), or for an enemy the game protects from that, by bars: atk012_03, a fixed
+  // 9,999 that fixed-damage resistance lowers; atk012_04, 9,999 and atk012_05, 99,999, both of the type that passes over
+  // resistance (PowerType 17). 449 of 498 enemies resist Doom entirely, so no row can give it to them; the native mod does
+  // (native/src/doom.hpp), and picks the ending.
+  //
+  // Roulette (atk013): Two Face, the mask with a kind face and a cruel one. AnimationSelectType 2 makes the game
+  // itself pick one of the listed clips at random, evenly (read from its code). The smile's clip names atk013_01_02:
+  // healing, Bravery and Faith for the whole party; the scowl's uses atk013_01: his bomb at the target, Deprotect
+  // and Deshell. Two Face does the same: he strengthens or weakens whoever gambled with him, and his last act is a
+  // healing mist or an explosion.
+  //
+  // Toadfrog Tune (atk007, Frog Song): sleep around the target. The toad half of the frog's attack is left out: 461 of 498 enemies
+  // are immune to it, and no player ability gives it.
+  // Beta (atk009): the beam is Barret's limit beam (it aims itself at the target) with Midgardsormr's look and no harm in it;
+  // atk009_01_02 is the blaze at its end. Trine (atk010): three hits of lightning inside the Materia Guardian's pyramid.
+  // Saturation Attack (atk011, Matra Magic): one of Cait Sith's limits as a chain of eight homing missiles, each setting
+  // off the next and, where it lands, atk011_20. Incinerate (atk014, Flamethrower): the Dragon's fire on the
+  // aimed attack a party member has as a toad, which starts at the mouth.
+  // UniqueId 1906008 and SortId 10099 are unused in every exported table
+  // (vanilla BattleAbility UniqueIds stay below 2,000,000; Enemy Skills sort
+  // 10090-10098).
+  "tables": [
+    {
+      "asset": "DataObject/Resident/LearningSkill.uasset",
+      "rows": [
+        { "name": "M_CMD_003_atk008_01", "cloneFrom": "M_CMD_003_atk004_01", "set": {} },
+        {
+          "name": "M_CMD_003_atk012_ATB_1",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {}
+        },
+        {
+          "name": "M_CMD_003_atk013_01",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {}
+        },
+        {
+          "name": "M_CMD_003_atk007_01",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {}
+        },
+        {
+          "name": "M_CMD_003_atk009_01",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {}
+        },
+        {
+          "name": "M_CMD_003_atk010_01",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {}
+        },
+        {
+          "name": "M_CMD_003_atk011_01",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {}
+        },
+        {
+          "name": "M_CMD_003_atk014_01",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {}
+        }
+      ]
+    },
+    {
+      "asset": "DataObject/Resident/BattleAbility.uasset",
+      "rows": [
+        {
+          "name": "M_CMD_003_atk008_01",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {
+            "Name": "$bt_Goblin_GoblinPunch",
+            "Explanation": "$OGEnemySkill_GoblinBeatdown_help",
+            "ReplaceDamageSourceID": "M_CMD_003_atk008_01",
+            "Flag0": "537001984",
+            "SortId": "10099",
+            "UniqueId": "1906008",
+            "ATB": "1",
+            "Range": "350",
+            "KeepValue": "40",
+            "ResourceID_Array": ["GoblinPunch01"],
+            "ResourceName_Array": ["BattleAbilityResource_GoblinPunch01"],
+            "AnimationString_Array": ["B_AtkGoblinPunch01"],
+            "AnimationParameter_Array": [],
+            "AnimationSelectType_Array": []
+          }
+        },
+        {
+          "name": "M_CMD_003_atk012_ATB_1",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {
+            "Name": "$bt_GiNattak_B_AtkDoom",
+            "Explanation": "$OGEnemySkill_Doom_help",
+            "ReplaceDamageSourceID": "M_CMD_003_atk012_ATB_1",
+            "SortId": "10120",
+            "UniqueId": "1906012",
+            "Flag0": "537001984",
+            "ATB": "1",
+            "Range": "10000",
+            "KeepValue": "40",
+            "AnimationParameter_Array": [],
+            "ResourceID_Array": ["GiDoom01"],
+            "ResourceName_Array": ["BattleAbilityResource_GiDoom01"],
+            "AnimationString_Array": ["B_AtkGiDoom01"],
+            "AnimationSelectType_Array": []
+          }
+        },
+        {
+          "name": "M_CMD_003_atk012_ATB_2",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {
+            "Name": "$bt_GiNattak_B_AtkDoom",
+            "Explanation": "$OGEnemySkill_Doom_help",
+            "ReplaceDamageSourceID": "M_CMD_003_atk012_ATB_2",
+            "SortId": "10121",
+            "UniqueId": "1906112",
+            "Flag0": "537001984",
+            "ATB": "2",
+            "Range": "10000",
+            "KeepValue": "60",
+            "AnimationParameter_Array": [],
+            "ResourceID_Array": ["GiDoom01"],
+            "ResourceName_Array": ["BattleAbilityResource_GiDoom01"],
+            "AnimationString_Array": ["B_AtkGiDoom01"],
+            "AnimationSelectType_Array": []
+          }
+        },
+        {
+          "name": "M_CMD_003_atk012_ATB_3",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {
+            "Name": "$bt_GiNattak_B_AtkDoom",
+            "Explanation": "$OGEnemySkill_Doom_help",
+            "ReplaceDamageSourceID": "M_CMD_003_atk012_ATB_3",
+            "SortId": "10122",
+            "UniqueId": "1906212",
+            "Flag0": "537001984",
+            "ATB": "3",
+            "Range": "10000",
+            "KeepValue": "60",
+            "AnimationParameter_Array": [],
+            "ResourceID_Array": ["GiDoom01"],
+            "ResourceName_Array": ["BattleAbilityResource_GiDoom01"],
+            "AnimationString_Array": ["B_AtkGiDoom01"],
+            "AnimationSelectType_Array": []
+          }
+        },
+        {
+          "name": "M_CMD_003_atk013_01",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {
+            "Name": "$bt_2Faced_Roulette",
+            "Explanation": "$OGEnemySkill_Roulette_help",
+            "ReplaceDamageSourceID": "M_CMD_003_atk013_01",
+            "SortId": "10104",
+            "UniqueId": "1906013",
+            "Flag0": "537001984",
+            "ATB": "2",
+            "Range": "10000",
+            "KeepValue": "40",
+            "AnimationParameter_Array": [],
+            "ResourceID_Array": ["Roulette01"],
+            "ResourceName_Array": ["BattleAbilityResource_Roulette01"],
+            "AnimationString_Array": ["B_AtkRouletteSmile01", "B_AtkRouletteScowl01"],
+            "AnimationSelectType_Array": ["2"]
+          }
+        },
+        {
+          "name": "M_CMD_003_atk007_01",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {
+            "Name": "$bt_TouchMe_FrogSing",
+            "Explanation": "$OGEnemySkill_FrogTune_help",
+            "ReplaceDamageSourceID": "M_CMD_003_atk007_01",
+            "SortId": "10106",
+            "UniqueId": "1906007",
+            "Flag0": "537001984",
+            "ATB": "1",
+            "Range": "10000",
+            "KeepValue": "40",
+            "ResourceID_Array": ["FrogTune01"],
+            "ResourceName_Array": ["BattleAbilityResource_FrogTune01"],
+            "AnimationString_Array": ["B_AtkFrogTune01"],
+            "AnimationParameter_Array": [],
+            "AnimationSelectType_Array": []
+          }
+        },
+        {
+          "name": "M_CMD_003_atk009_01",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {
+            "Name": "$bt_MidgarZolom_Beta",
+            "Explanation": "$OGEnemySkill_Beta_help",
+            "ReplaceDamageSourceID": "M_CMD_003_atk009_01",
+            "SortId": "10100",
+            "UniqueId": "1906009",
+            "Flag0": "537001984",
+            "ATB": "2",
+            "Range": "10000",
+            "KeepValue": "40",
+            "ResourceID_Array": ["Beta01"],
+            "ResourceName_Array": ["BattleAbilityResource_Beta01"],
+            "AnimationString_Array": ["B_AtkBeta01"],
+            "AnimationParameter_Array": [],
+            "AnimationSelectType_Array": []
+          }
+        },
+        {
+          "name": "M_CMD_003_atk010_01",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {
+            "Name": "$bt_MateriaKeeper_Trine",
+            "Explanation": "$OGEnemySkill_Trine_help",
+            "ReplaceDamageSourceID": "M_CMD_003_atk010_01",
+            "SortId": "10101",
+            "UniqueId": "1906010",
+            "Flag0": "537001984",
+            "ATB": "2",
+            "Range": "10000",
+            "KeepValue": "40",
+            "ResourceID_Array": ["Trine01"],
+            "ResourceName_Array": ["BattleAbilityResource_Trine01"],
+            "AnimationString_Array": ["B_AtkTrine01"],
+            "AnimationParameter_Array": [],
+            "AnimationSelectType_Array": []
+          }
+        },
+        {
+          "name": "M_CMD_003_atk011_01",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {
+            "Name": "$bt_Sweeper_ChargeAttackMatra",
+            "Explanation": "$OGEnemySkill_Saturation_help",
+            "ReplaceDamageSourceID": "M_CMD_003_atk011_01",
+            "SortId": "10102",
+            "UniqueId": "1906011",
+            "Flag0": "537001984",
+            "ATB": "1",
+            "Range": "10000",
+            "KeepValue": "40",
+            "ResourceID_Array": ["Saturation01"],
+            "ResourceName_Array": ["BattleAbilityResource_Saturation01"],
+            "AnimationString_Array": ["B_AtkSaturation01"],
+            "AnimationParameter_Array": [],
+            "AnimationSelectType_Array": []
+          }
+        },
+        {
+          "name": "M_CMD_003_atk014_01",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {
+            "Name": "$bt_Dragon_FireBreath",
+            "Explanation": "$OGEnemySkill_Incinerate_help",
+            "ReplaceDamageSourceID": "M_CMD_003_atk014_01",
+            "SortId": "10105",
+            "UniqueId": "1906014",
+            "Flag0": "537001984",
+            "ATB": "1",
+            "Range": "800",
+            "KeepValue": "40",
+            "ResourceID_Array": ["Incinerate01"],
+            "ResourceName_Array": ["BattleAbilityResource_Incinerate01"],
+            "AnimationString_Array": ["B_AtkIncinerate01"],
+            "AnimationParameter_Array": [],
+            "AnimationSelectType_Array": []
+          }
+        }
+      ]
+    },
+    {
+      "asset": "DataObject/Resident/EnemyBookBattleAbility.uasset",
+      "rows": [
+        {
+          "name": "M_CMD_003_atk008_01",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": { "Name": "$bt_Goblin_GoblinPunch", "ReplaceDamageSourceID": "M_CMD_003_atk008_01" }
+        },
+        {
+          "name": "M_CMD_003_atk012_ATB_1",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {
+            "Name": "$bt_GiNattak_B_AtkDoom",
+            "ReplaceDamageSourceID": "M_CMD_003_atk012_ATB_1"
+          }
+        },
+        {
+          "name": "M_CMD_003_atk012_ATB_2",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {
+            "Name": "$bt_GiNattak_B_AtkDoom",
+            "ReplaceDamageSourceID": "M_CMD_003_atk012_ATB_2"
+          }
+        },
+        {
+          "name": "M_CMD_003_atk012_ATB_3",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {
+            "Name": "$bt_GiNattak_B_AtkDoom",
+            "ReplaceDamageSourceID": "M_CMD_003_atk012_ATB_3"
+          }
+        },
+        {
+          "name": "M_CMD_003_atk013_01",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {
+            "Name": "$bt_2Faced_Roulette",
+            "ReplaceDamageSourceID": "M_CMD_003_atk013_01"
+          }
+        },
+        {
+          "name": "M_CMD_003_atk007_01",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {
+            "Name": "$bt_TouchMe_FrogSing",
+            "ReplaceDamageSourceID": "M_CMD_003_atk007_01"
+          }
+        },
+        {
+          "name": "M_CMD_003_atk009_01",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {
+            "Name": "$bt_MidgarZolom_Beta",
+            "ReplaceDamageSourceID": "M_CMD_003_atk009_01"
+          }
+        },
+        {
+          "name": "M_CMD_003_atk010_01",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {
+            "Name": "$bt_MateriaKeeper_Trine",
+            "ReplaceDamageSourceID": "M_CMD_003_atk010_01"
+          }
+        },
+        {
+          "name": "M_CMD_003_atk011_01",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {
+            "Name": "$bt_Sweeper_ChargeAttackMatra",
+            "ReplaceDamageSourceID": "M_CMD_003_atk011_01"
+          }
+        },
+        {
+          "name": "M_CMD_003_atk014_01",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {
+            "Name": "$bt_Dragon_FireBreath",
+            "ReplaceDamageSourceID": "M_CMD_003_atk014_01"
+          }
+        }
+      ]
+    },
+    {
+      "asset": "DataObject/Resident/BattleDamageSource.uasset",
+      "rows": [
+        {
+          "name": "M_CMD_003_atk008_01",
+          "cloneFrom": "PC0002_AtkBurst06_01",
+          "set": {
+            "HitEffectResourceName_Array": ["FX_EN0201_GoblinPunch_Hit_01"],
+            "HitEffectResourceCategory_Array": [],
+            "CollisionParameter_Array": ["100"],
+            "Power": "300",
+            "HitBonusParameter": "1906008",
+            "LinkageAddCoefficient": "0",
+            "HitSoundResourceName": "FX_EN0201_GoblinPunch_Hit_01",
+            "HitSoundResourceCategory": "0",
+            "CreatePartName": "L_Middle_b"
+          }
+        },
+        {
+          "name": "M_CMD_003_atk008_01_02",
+          "cloneFrom": "PC0002_AtkBurst06_01",
+          "set": {
+            "HitEffectResourceName_Array": ["FX_EN0201_GoblinPunch_Hit_01"],
+            "HitEffectResourceCategory_Array": [],
+            "CollisionParameter_Array": ["100"],
+            "Power": "300",
+            "HitBonusParameter": "1906008",
+            "LinkageAddCoefficient": "0",
+            "HitSoundResourceName": "FX_EN0201_GoblinPunch_Hit_01",
+            "HitSoundResourceCategory": "0",
+            "CreatePartName": "R_Middle_b"
+          }
+        },
+        {
+          "name": "M_CMD_003_atk012_ATB_1",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {
+            "HitEffectResourceName_Array": [],
+            "CollisionParameter_Array": ["10"],
+            "HitReactionParam_Array": [],
+            "AerialHitReactionParam_Array": [],
+            "HitReactionType_Array": ["11", "11", "11"],
+            "HitSlowID": "None",
+            "HitCameraShakeDataID": "shake_01",
+            "HitForceFeedbackFileName": "FFB_Effect1",
+            "CreateEffectResourceName": "FX_EB2140_Doom_Hit_01",
+            "Power": "100",
+            "BPAttack": "1",
+            "LifeTime": "0.5",
+            "HitTarget3": "0",
+            "CreateBasePos": "10"
+          }
+        },
+        {
+          "name": "M_CMD_003_atk012_ATB_2",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {
+            "HitEffectResourceName_Array": [],
+            "CollisionParameter_Array": ["10"],
+            "HitReactionParam_Array": [],
+            "AerialHitReactionParam_Array": [],
+            "HitReactionType_Array": ["11", "11", "11"],
+            "HitSlowID": "None",
+            "HitCameraShakeDataID": "shake_01",
+            "HitForceFeedbackFileName": "FFB_Effect1",
+            "CreateEffectResourceName": "FX_EB2140_Doom_Hit_01",
+            "Power": "100",
+            "BPAttack": "1",
+            "LifeTime": "0.5",
+            "HitTarget3": "0",
+            "CreateBasePos": "10"
+          }
+        },
+        {
+          "name": "M_CMD_003_atk012_ATB_3",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {
+            "HitEffectResourceName_Array": [],
+            "CollisionParameter_Array": ["10"],
+            "HitReactionParam_Array": [],
+            "AerialHitReactionParam_Array": [],
+            "HitReactionType_Array": ["11", "11", "11"],
+            "HitSlowID": "None",
+            "HitCameraShakeDataID": "shake_01",
+            "HitForceFeedbackFileName": "FFB_Effect1",
+            "CreateEffectResourceName": "FX_EB2140_Doom_Hit_01",
+            "Power": "100",
+            "BPAttack": "1",
+            "LifeTime": "0.5",
+            "HitTarget3": "0",
+            "CreateBasePos": "10"
+          }
+        },
+        {
+          "name": "M_CMD_003_atk012_02",
+          "cloneFrom": "SYS_Declaration_Of_Death",
+          "set": {
+            "Power": "100",
+            "DamageType": "0"
+          }
+        },
+        {
+          "name": "M_CMD_003_atk012_03",
+          "cloneFrom": "SYS_Declaration_Of_Death",
+          "set": {
+            "Power": "9999",
+            "PowerType": "1",
+            "DamageType": "0",
+            "HitReactionType_Array": ["11", "11", "11"],
+            "HitCameraShakeDataID": "shake_02",
+            "HitForceFeedbackFileName": "FFB_Effect3",
+            "ReflectType": "2"
+          }
+        },
+        {
+          "name": "M_CMD_003_atk012_04",
+          "cloneFrom": "SYS_Declaration_Of_Death",
+          "set": {
+            "Power": "9999",
+            "PowerType": "17",
+            "DamageType": "0",
+            "HitReactionType_Array": ["11", "11", "11"],
+            "HitCameraShakeDataID": "shake_02",
+            "HitForceFeedbackFileName": "FFB_Effect3",
+            "ReflectType": "2"
+          }
+        },
+        {
+          "name": "M_CMD_003_atk012_05",
+          "cloneFrom": "SYS_Declaration_Of_Death",
+          "set": {
+            "Power": "99999",
+            "PowerType": "17",
+            "DamageType": "0",
+            "HitReactionType_Array": ["11", "11", "11"],
+            "HitCameraShakeDataID": "shake_02",
+            "HitForceFeedbackFileName": "FFB_Effect3",
+            "ReflectType": "2"
+          }
+        },
+        {
+          "name": "M_CMD_003_atk013_01",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {
+            "HitEffectResourceName_Array": [],
+            "CreateEffectResourceName": "FX_EN2226_Bomb_Exp_01",
+            "CollisionParameter_Array": ["450"],
+            "Power": "750",
+            "BPAttack": "10",
+            "LifeTime": "0.3",
+            "CreateBasePos": "10",
+            "StatusChangeID_Array": ["BSC_DeProtes", "BSC_DeShell"],
+            "StatusChangeTime_Array": ["1", "1"]
+          }
+        },
+        {
+          "name": "M_CMD_003_atk013_01_02",
+          "cloneFrom": "M_CMD_003_atk002_01",
+          "set": {
+            "HitEffectResourceName_Array": ["FX_R_Item_Potion_02"],
+            "HitEffectResourceCategory_Array": ["30"],
+            "CollisionParameter_Array": ["3000"],
+            "Power": "320",
+            "StatusChangeID_Array": ["BSC_Brave", "BSC_Faith"],
+            "StatusChangeTime_Array": ["1", "1"]
+          }
+        },
+        {
+          "name": "M_CMD_003_atk007_01",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {
+            "HitEffectResourceName_Array": [],
+            "HitReactionParam_Array": [],
+            "AerialHitReactionParam_Array": [],
+            "HitReactionType_Array": ["11", "11", "11"],
+            "HitSlowID": "None",
+            "HitCameraShakeDataID": "shake_01",
+            "HitForceFeedbackFileName": "FFB_Effect1",
+            "CreateBasePos": "10",
+            "CreateEffectResourceName": "None",
+            "BindEffectResourceName": "FX_EN2233_FroggySong_Exp_01",
+            "CollisionParameter_Array": ["500"],
+            "Power": "100",
+            "BPAttack": "1",
+            "LifeTime": "0.3",
+            "StatusChangeID_Array": ["BSC_Sleep"],
+            "StatusChangeTime_Array": ["2"]
+          }
+        },
+        {
+          "name": "M_CMD_003_atk009_01",
+          "cloneFrom": "PC0001_Limit002_01",
+          "set": {
+            "CreatePartName": "C_FaceBase_a",
+            "CreateBasePos": "0",
+            "GuardBasePos": "0",
+            "ControlFlag": "20",
+            "ControlParameter_Array": ["10000", "30000"],
+            "BindEffectResourceName": "FX_EB2010_Beta_Beam_01",
+            "BindEffectResourceCategory": "0"
+          }
+        },
+        {
+          "name": "M_CMD_003_atk009_01_02",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {
+            "HitEffectResourceName_Array": ["FX_EB2010_Beta_Hit_01"],
+            "CreateBasePos": "10",
+            "CreateEffectResourceName": "FX_R_Break_Fire_Hit_01",
+            "CreateEffectResourceCategory": "30",
+            "CollisionParameter_Array": ["600"],
+            "Attribute_Array": ["1"],
+            "Power": "1000",
+            "BPAttack": "14",
+            "LifeTime": "0.3",
+            "CreateDelayTime": "0.15"
+          }
+        },
+        {
+          "name": "M_CMD_003_atk010_01",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {
+            "HitEffectResourceName_Array": ["FX_EB2000_Trine_Hit_01"],
+            "HitReactionType_Array": ["11", "11", "11"],
+            "CreateBasePos": "10",
+            "CreateEffectResourceName": "None",
+            "BindEffectResourceName": "FX_EB2000_Trine_Pyramid_02",
+            "CollisionParameter_Array": ["400"],
+            "Attribute_Array": ["0", "0", "1"],
+            "Power": "300",
+            "BPAttack": "5",
+            "LifeTime": "1.2",
+            "HitCount": "3",
+            "HitInterval": "0.35"
+          }
+        },
+        {
+          "name": "M_CMD_003_atk014_01",
+          "cloneFrom": "PCToad_NAtk_1_01",
+          "set": {
+            "HitEffectResourceName_Array": ["FX_EN2202_FireBreath_Hit_01"],
+            "HitEffectResourceCategory_Array": [],
+            "CollisionParameter_Array": ["110", "1", "25"],
+            "ControlParameter_Array": ["1000", "3000"],
+            "HitReactionParam_Array": [],
+            "AerialHitReactionParam_Array": [],
+            "HitReactionType_Array": ["11", "11", "11"],
+            "HitSlowID": "None",
+            "HitForceFeedbackFileName": "FFB_Effect2",
+            "HitSoundResourceName": "None",
+            "HitSoundResourceCategory": "0",
+            "HitBonusType": "0",
+            "HitBonusParameter": "0",
+            "Attribute_Array": ["1"],
+            "Power": "450",
+            "BPAttack": "6",
+            "Property": "1",
+            "ReflectType": "2",
+            "CutValue": "50",
+            "BindEffectResourceName": "FX_EN2202_FireBreath_Bullet_01",
+            "BindEffectResourceCategory": "0"
+          }
+        },
+        {
+          "name": "M_CMD_003_atk011_01",
+          "cloneFrom": "PC0007_Limit001_0_03",
+          "set": {
+            "ConditionCreateDamageSourceID_Array": ["M_CMD_003_atk011_20", "M_CMD_003_atk011_02"],
+            "HitEffectResourceName_Array": ["FX_EN1001_MatraMagic_Hit_01"],
+            "HitEffectResourceCategory_Array": [],
+            "BindEffectResourceName": "FX_EN1001_MatraMagic_Bullet_01",
+            "BindEffectResourceCategory": "0",
+            "CreatePartName": "Body_Chest01",
+            "GuardBasePos": "0"
+          }
+        },
+        {
+          "name": "M_CMD_003_atk011_02",
+          "cloneFrom": "PC0007_Limit001_0_04",
+          "set": {
+            "ConditionCreateDamageSourceID_Array": ["M_CMD_003_atk011_20", "M_CMD_003_atk011_03"],
+            "HitEffectResourceName_Array": ["FX_EN1001_MatraMagic_Hit_01"],
+            "HitEffectResourceCategory_Array": [],
+            "BindEffectResourceName": "FX_EN1001_MatraMagic_Bullet_01",
+            "BindEffectResourceCategory": "0",
+            "CreatePartName": "Body_Chest01",
+            "GuardBasePos": "0"
+          }
+        },
+        {
+          "name": "M_CMD_003_atk011_03",
+          "cloneFrom": "PC0007_Limit001_0_05",
+          "set": {
+            "ConditionCreateDamageSourceID_Array": ["M_CMD_003_atk011_20", "M_CMD_003_atk011_04"],
+            "HitEffectResourceName_Array": ["FX_EN1001_MatraMagic_Hit_01"],
+            "HitEffectResourceCategory_Array": [],
+            "BindEffectResourceName": "FX_EN1001_MatraMagic_Bullet_01",
+            "BindEffectResourceCategory": "0",
+            "CreatePartName": "Body_Chest01",
+            "GuardBasePos": "0"
+          }
+        },
+        {
+          "name": "M_CMD_003_atk011_04",
+          "cloneFrom": "PC0007_Limit001_0_06",
+          "set": {
+            "ConditionCreateDamageSourceID_Array": ["M_CMD_003_atk011_20", "M_CMD_003_atk011_05"],
+            "HitEffectResourceName_Array": ["FX_EN1001_MatraMagic_Hit_01"],
+            "HitEffectResourceCategory_Array": [],
+            "BindEffectResourceName": "FX_EN1001_MatraMagic_Bullet_01",
+            "BindEffectResourceCategory": "0",
+            "CreatePartName": "Body_Chest01",
+            "GuardBasePos": "0"
+          }
+        },
+        {
+          "name": "M_CMD_003_atk011_05",
+          "cloneFrom": "PC0007_Limit001_0_07",
+          "set": {
+            "ConditionCreateDamageSourceID_Array": ["M_CMD_003_atk011_20", "M_CMD_003_atk011_06"],
+            "HitEffectResourceName_Array": ["FX_EN1001_MatraMagic_Hit_01"],
+            "HitEffectResourceCategory_Array": [],
+            "BindEffectResourceName": "FX_EN1001_MatraMagic_Bullet_01",
+            "BindEffectResourceCategory": "0",
+            "CreatePartName": "Body_Chest01",
+            "GuardBasePos": "0"
+          }
+        },
+        {
+          "name": "M_CMD_003_atk011_06",
+          "cloneFrom": "PC0007_Limit001_0_08",
+          "set": {
+            "ConditionCreateDamageSourceID_Array": ["M_CMD_003_atk011_20", "M_CMD_003_atk011_07"],
+            "HitEffectResourceName_Array": ["FX_EN1001_MatraMagic_Hit_01"],
+            "HitEffectResourceCategory_Array": [],
+            "BindEffectResourceName": "FX_EN1001_MatraMagic_Bullet_01",
+            "BindEffectResourceCategory": "0",
+            "CreatePartName": "Body_Chest01",
+            "GuardBasePos": "0"
+          }
+        },
+        {
+          "name": "M_CMD_003_atk011_07",
+          "cloneFrom": "PC0007_Limit001_0_09",
+          "set": {
+            "ConditionCreateDamageSourceID_Array": ["M_CMD_003_atk011_20", "M_CMD_003_atk011_08"],
+            "HitEffectResourceName_Array": ["FX_EN1001_MatraMagic_Hit_01"],
+            "HitEffectResourceCategory_Array": [],
+            "BindEffectResourceName": "FX_EN1001_MatraMagic_Bullet_01",
+            "BindEffectResourceCategory": "0",
+            "CreatePartName": "Body_Chest01",
+            "GuardBasePos": "0"
+          }
+        },
+        {
+          "name": "M_CMD_003_atk011_08",
+          "cloneFrom": "PC0007_Limit001_0_10",
+          "set": {
+            "ConditionCreateDamageSourceID_Array": ["M_CMD_003_atk011_20"],
+            "HitEffectResourceName_Array": ["FX_EN1001_MatraMagic_Hit_01"],
+            "HitEffectResourceCategory_Array": [],
+            "BindEffectResourceName": "FX_EN1001_MatraMagic_Bullet_01",
+            "BindEffectResourceCategory": "0",
+            "CreatePartName": "Body_Chest01",
+            "GuardBasePos": "0"
+          }
+        },
+        {
+          "name": "M_CMD_003_atk011_20",
+          "cloneFrom": "PC0007_Limit001_0_02",
+          "set": {
+            "CollisionParameter_Array": ["200"],
+            "Power": "65",
+            "BPAttack": "2"
+          }
+        }
+      ]
+    },
+    {
+      "asset": "DataObject/Resident/BattleAbilityResource.uasset",
+      "rows": [
+        {
+          "name": "GoblinPunch01",
+          "cloneFrom": "EneSkill01",
+          "set": { "ContentsEffect": "EN0201_Goblin_Effect__Pack", "ContentsSoundSE": "SE_EN0201_00_Goblin_StandardEnd2" }
+        },
+        {
+          "name": "GiDoom01",
+          "cloneFrom": "EneSkill01",
+          "set": {
+            "ContentsEffect": "EB2140_GiNattak_Effect__Pack",
+            "ContentsSoundSE": "SE_EB2140_00_GiNattak_Standard"
+          }
+        },
+        {
+          "name": "Roulette01",
+          "cloneFrom": "EneSkill01",
+          "set": {
+            "ContentsEffect": "EN2226_2Faced_Effect__Pack",
+            "ContentsSoundSE": "SE_EN2226_00_2Faced_StandardEnd2"
+          }
+        },
+        {
+          "name": "FrogTune01",
+          "cloneFrom": "EneSkill01",
+          "set": {
+            "ContentsEffect": "EN2233_TouchMe_Effect__Pack",
+            "ContentsSoundSE": "SE_EN2233_00_TouchMe_StandardEnd2"
+          }
+        },
+        {
+          "name": "Beta01",
+          "cloneFrom": "EneSkill01",
+          "set": {
+            "ContentsEffect": "EB2010_MidgarZolom_Effect__Pack",
+            "ContentsSoundSE": "SE_EB2010_00_MidgarZolom_Standard"
+          }
+        },
+        {
+          "name": "Trine01",
+          "cloneFrom": "EneSkill01",
+          "set": {
+            "ContentsEffect": "EB2000_MateriaKeeper_Effect__Pack",
+            "ContentsSoundSE": "SE_EB2000_00_MateriaKeeper_Standard"
+          }
+        },
+        {
+          "name": "Saturation01",
+          "cloneFrom": "EneSkill01",
+          "set": {
+            "ContentsEffect": "EN1001_Sweeper_Effect__Pack",
+            "ContentsSoundSE": "SE_EN1001_Sweeper"
+          }
+        },
+        {
+          "name": "Incinerate01",
+          "cloneFrom": "EneSkill01",
+          "set": {
+            "ContentsEffect": "EN2202_Dragon_Effect__Pack",
+            "ContentsSoundSE": "SE_EN2202_00_Dragon_StandardEnd2"
+          }
+        }
+      ]
+    },
+    {
+      "asset": "DataObject/Resident/EnemyBookBattleDamageSource.uasset",
+      "rows": [
+        { "name": "M_CMD_003_atk008_01", "cloneFrom": "M_CMD_003_atk004_01", "set": { "Property": "0" } },
+        { "name": "M_CMD_003_atk008_01_02", "cloneFrom": "M_CMD_003_atk004_01", "set": { "Property": "0" } },
+        {
+          "name": "M_CMD_003_atk012_ATB_1",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {}
+        },
+        {
+          "name": "M_CMD_003_atk012_ATB_2",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {}
+        },
+        {
+          "name": "M_CMD_003_atk012_ATB_3",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {}
+        },
+        {
+          "name": "M_CMD_003_atk012_02",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {}
+        },
+        {
+          "name": "M_CMD_003_atk012_03",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {}
+        },
+        {
+          "name": "M_CMD_003_atk012_04",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {}
+        },
+        {
+          "name": "M_CMD_003_atk012_05",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {}
+        },
+        {
+          "name": "M_CMD_003_atk013_01",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {}
+        },
+        {
+          "name": "M_CMD_003_atk013_01_02",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {}
+        },
+        {
+          "name": "M_CMD_003_atk007_01",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {}
+        },
+        {
+          "name": "M_CMD_003_atk009_01",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {}
+        },
+        {
+          "name": "M_CMD_003_atk009_01_02",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {}
+        },
+        {
+          "name": "M_CMD_003_atk010_01",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {}
+        },
+        {
+          "name": "M_CMD_003_atk014_01",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {}
+        },
+        {
+          "name": "M_CMD_003_atk011_01",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {
+            "Property": "2"
+          }
+        },
+        {
+          "name": "M_CMD_003_atk011_02",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {
+            "Property": "2"
+          }
+        },
+        {
+          "name": "M_CMD_003_atk011_03",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {
+            "Property": "2"
+          }
+        },
+        {
+          "name": "M_CMD_003_atk011_04",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {
+            "Property": "2"
+          }
+        },
+        {
+          "name": "M_CMD_003_atk011_05",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {
+            "Property": "2"
+          }
+        },
+        {
+          "name": "M_CMD_003_atk011_06",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {
+            "Property": "2"
+          }
+        },
+        {
+          "name": "M_CMD_003_atk011_07",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {
+            "Property": "2"
+          }
+        },
+        {
+          "name": "M_CMD_003_atk011_08",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {
+            "Property": "2"
+          }
+        },
+        {
+          "name": "M_CMD_003_atk011_20",
+          "cloneFrom": "M_CMD_003_atk004_01",
+          "set": {
+            "Property": "2"
+          }
+        }
+      ]
+    },
+    {
+      "asset": "DataObject/Resident/BattleStatusChange.uasset",
+      "rows": [
+        { "name": "BSC_OGES_Doom", "cloneFrom": "BSC_DeathSentence", "set": { "EffectParameterName_Array": ["M_CMD_003_atk012_02", "M_CMD_003_atk012_02"],
+            "EffectParameter_Array": ["1000", "5", "0", "0", "1000", "5"], "Time_Array": ["30", "30", "30"] } },
+        { "name": "BSC_OGES_DoomBoss", "cloneFrom": "BSC_DeathSentence", "set": { "EffectParameterName_Array": ["M_CMD_003_atk012_03", "M_CMD_003_atk012_03"],
+            "EffectParameter_Array": ["1000", "5", "0", "0", "1000", "5"], "Time_Array": ["30", "30", "30"] } },
+        { "name": "BSC_OGES_DoomBoss2", "cloneFrom": "BSC_DeathSentence", "set": { "EffectParameterName_Array": ["M_CMD_003_atk012_04", "M_CMD_003_atk012_04"],
+            "EffectParameter_Array": ["1000", "5", "0", "0", "1000", "5"], "Time_Array": ["30", "30", "30"] } },
+        { "name": "BSC_OGES_DoomBoss3", "cloneFrom": "BSC_DeathSentence", "set": { "EffectParameterName_Array": ["M_CMD_003_atk012_05", "M_CMD_003_atk012_05"],
+            "EffectParameter_Array": ["1000", "5", "0", "0", "1000", "5"], "Time_Array": ["30", "30", "30"] } }
+      ]
+    }
+  ]
+}

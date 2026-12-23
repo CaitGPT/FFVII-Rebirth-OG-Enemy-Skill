@@ -1,0 +1,6 @@
+build/
+builds/
+*.local.json
+__pycache__/
+tools/DataBuilder/bin/
+tools/DataBuilder/obj/

@@ -1,0 +1,441 @@
+{
+ "about": "Which enemy abilities teach which Enemy Skill. tools/gen_skills.py turns this into native/src/skills.hpp. An ability is the BattleAbility row name the battle scene's OnTakeDamage event carries as AbilityId (the same names the Enemy Intel tables use). damage: the BattleDamageSource rows that attack hits with, for hits that arrive without the ability name (missiles, blasts). learn: hit = learned when the ability hits a party member who has Enemy Skill equipped; use = learned when an enemy uses it while a party member in the fight has Enemy Skill equipped (abilities enemies only use on their own side); intel = no enemy found, Biological Intel only. enabled: false keeps a planned skill out of the build until its rows exist in the game or in our data pak.",
+ "materia": {
+  "row": "M_COM_003",
+  "item": 12003
+ },
+ "skills": [
+  {
+   "key": "atk000",
+   "row": "M_CMD_003_atk000_01",
+   "name": "Sonic Boom",
+   "vanilla": true,
+   "enabled": true,
+   "learn": "hit",
+   "sources": [
+    {
+     "ability": "EN2201_03_SonicBarrier",
+     "enemy": "Velociwing",
+     "shown_as": "Sonic Boom"
+    }
+   ]
+  },
+  {
+   "key": "atk001",
+   "row": "M_CMD_003_atk001_01",
+   "name": "Plasma Discharge",
+   "vanilla": true,
+   "enabled": true,
+   "learn": "intel",
+   "sources": [],
+   "note": "No enemy ability of this name in Rebirth's tables; the name text belongs to a Deepground Commander, who isn't in the game. Biological Intel only."
+  },
+  {
+   "key": "atk002",
+   "row": "M_CMD_003_atk002_01",
+   "name": "Soothing Breeze",
+   "vanilla": true,
+   "enabled": true,
+   "learn": "use",
+   "sources": [
+    {
+     "ability": "EN2212_01_HealWind",
+     "enemy": "Zemzelett",
+     "shown_as": "Soothing Breeze"
+    }
+   ]
+  },
+  {
+   "key": "atk003",
+   "row": "M_CMD_003_atk003_01",
+   "name": "Self-Destruct",
+   "vanilla": true,
+   "enabled": true,
+   "learn": "hit",
+   "sources": [
+    {
+     "ability": "EN2015_00_AtkBombLv0",
+     "enemy": "Bomb",
+     "shown_as": "Self-Destruct",
+     "damage": [
+      "EN2015_00_AtkBomb01"
+     ]
+    },
+    {
+     "ability": "EN2015_00_AtkBombLv1",
+     "enemy": "Bomb",
+     "shown_as": "Self-Destruct"
+    },
+    {
+     "ability": "EN2015_00_AtkBombLv2",
+     "enemy": "Bomb",
+     "shown_as": "Self-Destruct"
+    },
+    {
+     "ability": "EN2015_00_AtkBombLv3",
+     "enemy": "Bomb",
+     "shown_as": "Self-Destruct"
+    },
+    {
+     "ability": "EN2217_02_SuicideBomb",
+     "enemy": "Grangalan",
+     "shown_as": "Self-Destruct"
+    }
+   ]
+  },
+  {
+   "key": "atk004",
+   "row": "M_CMD_003_atk004_01",
+   "name": "Mind Blast",
+   "vanilla": true,
+   "enabled": true,
+   "learn": "hit",
+   "sources": [
+    {
+     "ability": "EN2216_00_MindBlast",
+     "enemy": "Mindflayer",
+     "shown_as": "Psychotic Break"
+    }
+   ]
+  },
+  {
+   "key": "atk005",
+   "row": "M_CMD_003_atk005_01",
+   "name": "Rancid Breath",
+   "vanilla": true,
+   "enabled": true,
+   "learn": "hit",
+   "sources": [
+    {
+     "ability": "EN2016_01_SuperBadBreath",
+     "enemy": "Great Malboro",
+     "shown_as": "Rancid Breath"
+    },
+    {
+     "ability": "EN2016_01_SuperBadBreath_Hard",
+     "enemy": "Great Malboro",
+     "shown_as": "Rancid Breath"
+    }
+   ],
+   "note": "The Great Malboro's weaker breaths (Bad Breath, Putrid Breath) are left out: only the attack of the same name teaches it."
+  },
+  {
+   "key": "atk006",
+   "row": "M_CMD_003_atk006_01",
+   "name": "Gorgon Shield",
+   "vanilla": true,
+   "enabled": true,
+   "learn": "use",
+   "sources": [
+    {
+     "ability": "EN2243_00_StoneHarden",
+     "enemy": "Jabberwock",
+     "shown_as": "Gorgon Shield"
+    }
+   ],
+   "note": "The Jabberwock's own guard. Whether it reaches OnTakeDamage at all is for the game test."
+  },
+  {
+   "key": "frog_song",
+   "row": "M_CMD_003_atk007_01",
+   "name": "Toadfrog Tune",
+   "vanilla": false,
+   "enabled": true,
+   "learn": "hit",
+   "sources": [
+    {
+     "ability": "EN2233_01_FrogSing",
+     "enemy": "Pastel Amphidex",
+     "shown_as": "Toadfrog Tune",
+     "damage": [
+      "EN2233_01_FrogSing_E",
+      "EN2233_01_FrogSing_T"
+     ]
+    }
+   ],
+   "note": "Only the Pastel Amphidex has this attack; the Amphidex and the Blighted one have no song."
+  },
+  {
+   "key": "goblin_punch",
+   "row": "M_CMD_003_atk008_01",
+   "name": "Goblin Beatdown",
+   "vanilla": false,
+   "enabled": true,
+   "learn": "hit",
+   "sources": [
+    {
+     "ability": "EN0201_00_GoblinPunch",
+     "enemy": "Kid G",
+     "shown_as": "Goblin Beatdown"
+    }
+   ]
+  },
+  {
+   "key": "beta",
+   "row": "M_CMD_003_atk009_01",
+   "name": "Beta",
+   "vanilla": false,
+   "enabled": true,
+   "learn": "hit",
+   "sources": [
+    {
+     "ability": "EB2010_00_Beta",
+     "enemy": "Midgardsormr",
+     "shown_as": "Beta",
+     "damage": [
+      "EB2010_00_Beta_Laser",
+      "EB2010_00_Beta_Damage",
+      "EB2010_00_Beta_FaceGuard",
+      "EB2010_00_Beta_FaceGuard_Hard"
+     ]
+    },
+    {
+     "ability": "EB2010_00_Beta_Hard",
+     "enemy": "Midgardsormr",
+     "shown_as": "Beta"
+    },
+    {
+     "ability": "EB2010_00_Beta_PhaseChange",
+     "enemy": "Midgardsormr",
+     "shown_as": "Beta"
+    }
+   ]
+  },
+  {
+   "key": "trine",
+   "row": "M_CMD_003_atk010_01",
+   "name": "Trine",
+   "vanilla": false,
+   "enabled": true,
+   "learn": "hit",
+   "sources": [
+    {
+     "ability": "EB2000_00_TrineCombo",
+     "enemy": "Materia Guardian",
+     "shown_as": "Trine",
+     "damage": [
+      "EB2000_00_TrineDamage_Cloud",
+      "EB2000_00_TrineDamage_Sephiroth"
+     ]
+    },
+    {
+     "ability": "EB2000_00_Trine",
+     "enemy": "Materia Guardian",
+     "shown_as": "Siphon Mako (row named Trine)"
+    }
+   ]
+  },
+  {
+   "key": "matra_magic",
+   "row": "M_CMD_003_atk011_01",
+   "name": "Saturation Attack",
+   "vanilla": false,
+   "enabled": true,
+   "learn": "hit",
+   "sources": [
+    {
+     "ability": "EN1001_03_ChargeAttack",
+     "enemy": "Modded Sweeper",
+     "shown_as": "Saturation Attack",
+     "damage": [
+      "EN1001_03_MatraMagic",
+      "EN1001_03_MatraMagic_B",
+      "EN1001_03_MatraMagic_S",
+      "EN1001_03_MatraMagicExplosion"
+     ]
+    },
+    {
+     "ability": "EN1001_03_ChargeAttack_B",
+     "enemy": "Modded Sweeper",
+     "shown_as": "Saturation Attack"
+    },
+    {
+     "ability": "EN1100_00_MatraMagic",
+     "enemy": "Deathwheel",
+     "shown_as": "Saturation Attack",
+     "damage": [
+      "EN1100_00_MatraMagic_Aim_0",
+      "EN1100_00_MatraMagic_Aim_1",
+      "EN1100_00_MatraMagic_Aim_2",
+      "EN1100_00_MatraMagic_Aim_3",
+      "EN1100_00_MatraMagic_Aim_4",
+      "EN1100_00_MatraMagic_Bluff_0",
+      "EN1100_00_MatraMagic_Bluff_1",
+      "EN1100_00_MatraMagic_Bluff_2",
+      "EN1100_00_MatraMagic_Bluff_3",
+      "EN1100_00_MatraMagic_Bluff_4",
+      "EN1100_00_MatraMagicExplosion",
+      "EN1100_00_MatraMagicExplosion_Add"
+     ]
+    },
+    {
+     "ability": "EN1100_00_MatraMagic_Revenge",
+     "enemy": "Deathwheel",
+     "shown_as": "Saturation Attack (its answer to a hit)"
+    }
+   ]
+  },
+  {
+   "key": "death_sentence",
+   "row": "M_CMD_003_atk012_ATB_1",
+   "name": "Doom",
+   "vanilla": false,
+   "enabled": true,
+   "learn": "hit",
+   "sources": [
+    {
+     "ability": "EB2140_00_Doom",
+     "enemy": "Gi Nattak",
+     "shown_as": "Doom"
+    }
+   ],
+   "note": "1997's Death Sentence. It reaches the party as a hit of 0 damage (seen in the game 2026-12-22)."
+  },
+  {
+   "key": "roulette",
+   "row": "M_CMD_003_atk013_01",
+   "name": "Roulette",
+   "vanilla": false,
+   "enabled": true,
+   "learn": "hit",
+   "sources": [
+    {
+     "ability": "EN2226_00_AtkFinalBomb",
+     "enemy": "Two Face",
+     "shown_as": "Last Resort"
+    },
+    {
+     "ability": "EN2226_00_AtkFinalHeal",
+     "enemy": "Two Face",
+     "shown_as": "Only Hope",
+     "damage": [
+      "EN2226_00_AtkFinalHeel_Hit"
+     ]
+    },
+    {
+     "ability": "EN2226_00_Brave_ToPlayer",
+     "enemy": "Two Face",
+     "shown_as": "Bravery",
+     "damage": [
+      "EN2226_00_Brave_ToPlayer_Bullet",
+      "EN2226_00_Brave_ToPlayer_Hit"
+     ]
+    },
+    {
+     "ability": "EN2226_00_Face_ToPlayer",
+     "enemy": "Two Face",
+     "shown_as": "Faith",
+     "damage": [
+      "EN2226_00_Face_ToPlayer_Bullet",
+      "EN2226_00_Face_ToPlayer_Hit"
+     ]
+    },
+    {
+     "ability": "EN2226_00_Protect_ToPlayer",
+     "enemy": "Two Face",
+     "shown_as": "Protect",
+     "damage": [
+      "EN2226_00_Protect_ToPlayer_Bullet",
+      "EN2226_00_Protect_ToPlayer_Hit"
+     ]
+    },
+    {
+     "ability": "EN2226_00_Shell_ToPlayer",
+     "enemy": "Two Face",
+     "shown_as": "Shell",
+     "damage": [
+      "EN2226_00_Shell_ToPlayer_Bullet",
+      "EN2226_00_Shell_ToPlayer_Hit"
+     ]
+    },
+    {
+     "ability": "EN2226_00_Regenerate_ToPlayer",
+     "enemy": "Two Face",
+     "shown_as": "Regen",
+     "damage": [
+      "EN2226_00_Regenerate_ToPlayer_Bullet",
+      "EN2226_00_Regenerate_ToPlayer_Hit"
+     ]
+    },
+    {
+     "ability": "EN2226_00_DeBrave_ToPlayer",
+     "enemy": "Two Face",
+     "shown_as": "Debrave",
+     "damage": [
+      "EN2226_00_DeBrave_ToPlayer_Bullet",
+      "EN2226_00_DeBrave_ToPlayer_Hit"
+     ]
+    },
+    {
+     "ability": "EN2226_00_DeFace_ToPlayer",
+     "enemy": "Two Face",
+     "shown_as": "Defaith",
+     "damage": [
+      "EN2226_00_DeFace_ToPlayer_Bullet",
+      "EN2226_00_DeFace_ToPlayer_Hit"
+     ]
+    },
+    {
+     "ability": "EN2226_00_DeProtect_ToPlayer",
+     "enemy": "Two Face",
+     "shown_as": "Deprotect",
+     "damage": [
+      "EN2226_00_DeProtect_ToPlayer_Bullet",
+      "EN2226_00_DeProtect_ToPlayer_Hit"
+     ]
+    },
+    {
+     "ability": "EN2226_00_DeShell_ToPlayer",
+     "enemy": "Two Face",
+     "shown_as": "Deshell",
+     "damage": [
+      "EN2226_00_DeShell_ToPlayer_Bullet",
+      "EN2226_00_DeShell_ToPlayer_Hit"
+     ]
+    }
+   ],
+   "note": "Two Face's Roulette and Last Chance only turn him round and hit nobody (no damage row): what reaches the player is what the face that shows does next, so any of those teaches it."
+  },
+  {
+   "key": "flamethrower",
+   "row": "M_CMD_003_atk014_01",
+   "name": "Incinerate",
+   "vanilla": false,
+   "enabled": true,
+   "learn": "hit",
+   "sources": [
+    {
+     "ability": "EN2202_00_FireBreath",
+     "enemy": "Dragon",
+     "shown_as": "Incinerate"
+    },
+    {
+     "ability": "EN2202_00_FireBreath_2",
+     "enemy": "Dragon",
+     "shown_as": "Incinerate"
+    },
+    {
+     "ability": "EN2202_00_FireBreath_3",
+     "enemy": "Dragon",
+     "shown_as": "Incinerate"
+    },
+    {
+     "ability": "EN2202_01_FireBreath_1",
+     "enemy": "Dragon",
+     "shown_as": "Incinerate"
+    },
+    {
+     "ability": "EN2202_01_FireBreath_2",
+     "enemy": "Dragon",
+     "shown_as": "Incinerate"
+    },
+    {
+     "ability": "EN2202_01_FireBreath_3",
+     "enemy": "Dragon",
+     "shown_as": "Incinerate"
+    }
+   ],
+   "note": "The Dragon's Incinerate is the same attack in Japanese (火炎放射, the 1997 skill's name). Left out for now, for the owner to decide: human enemies' flamethrowers (Corneo's Thugs, EN0009_*; Shinra soldiers, EN0002_03_*) and Midgardsormr's Scorching Breath (EB2010_00_Flamethrower*)."
+  }
+ ]
+}

@@ -1,0 +1,2 @@
+Copied from CaitGPT/FFVII-Modding Tools/ff7r-databuilder/src at commit fae7e145 (2026-11-13, Epic 1.005 package format).
+Check it with that repo's check_copies.py before changing it here.

@@ -1,0 +1,17 @@
+{
+  "schema": 2,
+  "id": "caitgpt.ogEnemySkill",
+  "name": "OG Enemy Skill",
+  "description": "The Enemy Skill Materia learns by being hit, as in the 1997 game. Changes take effect within two seconds.",
+  "version": "1.0.0",
+  "author": "CaitGPT",
+  "config": { "file": "OGEnemySkill.ini", "section": "EnemySkill" },
+  "settings": [
+    { "id": "learnChance", "key": "LearnChance", "label": "Chance to Learn", "help": "The chance, in percent, to learn a skill when an enemy hits you with it.", "min": 0, "max": 100, "step": 10, "default": 100, "apply": "live" },
+    { "id": "learnTiming", "key": "LearnTiming", "label": "When to Learn", "help": "At once: at the moment of the hit. After battle: when the fight ends.", "choices": ["At once", "After battle"], "default": "At once", "apply": "live" },
+    { "id": "learnWhenKnockedOut", "key": "LearnWhenKnockedOut", "label": "Learn When Knocked Out", "help": "Learn a skill even when it knocks the character out.", "default": true, "apply": "live" },
+    { "id": "learnSupportSkills", "key": "LearnSupportSkills", "label": "Learn Support Skills", "help": "Learn Soothing Breeze and Gorgon Shield when an enemy uses them on itself.", "default": true, "apply": "live" },
+    { "id": "goblinBonus", "key": "GoblinBeatdownBonus", "label": "Goblin Beatdown Bonus", "help": "How many times its damage Goblin Beatdown does when the enemy is on the ropes. 1: no bonus.", "min": 1, "max": 10, "step": 1, "default": 8, "apply": "live" },
+    { "id": "goblinLead", "key": "GoblinBeatdownLead", "label": "Goblin Beatdown Lead", "help": "How far ahead of the enemy you must be for the bonus, in percentage points of HP.", "min": 0, "max": 100, "step": 10, "default": 40, "apply": "live" }
+  ]
+}
