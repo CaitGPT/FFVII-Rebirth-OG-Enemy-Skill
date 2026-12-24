@@ -189,6 +189,17 @@ the fire and the beam are as big as their enemies'. In the game both look right 
 - Barret's beam aims along his gun's muzzle, at most 35 degrees off it, so from a face bone it went past the target. The toad's flag
   (`ControlFlag` 20, no angles) aims a beam from the face at the target.
 
+## Zack and Sephiroth (1.1.0)
+
+They are party members only through other mods, and the game gives them none of the clips its own seven Enemy Skills use. Our nine were made for them
+with the same scripts, from their own battle stances (`retarget.py`'s `CFG`).
+
+- **Sephiroth is left-handed.** His left hand never opens in any of his clips. So he punches with the right, as Kid G does, and Doom, whose raised
+  hand must be the free one, is mirrored for him (`doom.py`). His sword is 2.2 m long; its tip dips into the floor for two or three frames of the fastest
+  swings.
+- His winged form has a motion set of its own but the same skeleton, so it gets the same clips.
+- The native part loads a guest's clips when his motion set is in memory, not before.
+
 ## Sources
 
 - UModel Rebirth thread: https://www.gildor.org/smf/index.php/topic,9160.0.html

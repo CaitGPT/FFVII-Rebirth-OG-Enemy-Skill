@@ -74,3 +74,21 @@ The rows add 16 ms to the start of the game, once. The 63 animations take 0.1 to
 - 1.0.1: learning from a real enemy (the code for it is 1.0.0's), and the skills cast on Epic.
 - Removing the mod while one of its skills is on a shortcut.
 - Other mods that change the same tables, besides the two above, and a mod manager such as Vortex.
+
+## 1.1.0 with Zack and Sephiroth (2026-12-24)
+
+On Steam, from a save that had Cloud, Zack and Sephiroth in the party, in the game's own Combat Simulator (Titan, and Corel Battle Intel: Sand Slitherers).
+
+| What | Result |
+| --- | --- |
+| Beside Party Mod Manager 1.1.0 and Zack and Sephiroth Combat Fix 3.0: all eight new skills by each of the two | Pass |
+| A Deathwheel's missiles hit Sephiroth, who alone had Enemy Skill equipped: Saturation Attack learned, with the game's "Learned" | Pass |
+| Without either mod: Goblin Beatdown by both, Beta by Sephiroth | Pass |
+| Goblin Beatdown by Zack, 10 m from a small enemy | He ran up and hit it: 9,999 |
+| Without the Combat Fix, the game's own Plasma Discharge by Sephiroth | He stands still and nothing happens: the game has no animation of it for him |
+| The usual party: Zack's and Sephiroth's animations are not loaded; Cloud's Doom | Pass |
+
+Some hits on Titan did no damage to its HP: its barrier, Earthen Aegis, was up.
+
+Not tried: Epic, a hit on Zack that teaches, Sephiroth's winged form, and putting the two in the party with Party Mod Manager's own menu. In an earlier
+test of another mod its option lists crashed the game on our PC, with that mod switched off as well; we don't know why.

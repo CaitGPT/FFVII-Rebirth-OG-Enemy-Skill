@@ -353,7 +353,7 @@ namespace OGEnemySkill::Learning
     inline std::mt19937 rng{std::random_device{}()};
     inline const char* PlayerName(int t)
     {
-        static const char* names[] = {"Cloud", "Barret", "Tifa", "Aerith", "Red XIII", "Yuffie", "Cait Sith"};
+        static const char* names[] = {"Cloud", "Barret", "Tifa", "Aerith", "Red XIII", "Yuffie", "Cait Sith", "Zack", "Sephiroth"};
         return t >= 0 && t < SaveLayout::PartyTypes ? names[t] : "?";
     }
 

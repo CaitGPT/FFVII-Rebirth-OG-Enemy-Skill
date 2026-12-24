@@ -34,7 +34,7 @@
 
 namespace OGEnemySkill
 {
-    constexpr const char* Version = "1.0.1";
+    constexpr const char* Version = "1.1.0";
 
     // ---- Log (OGEnemySkill.log beside the mod, at most 2 MB a session). Lines are queued and written by a thread
     // of their own, so the game thread never waits on the disk. ----
@@ -145,7 +145,7 @@ namespace OGEnemySkill
         Mod()
         {
             ModName = STR("OGEnemySkill");
-            ModVersion = STR("1.0.1");
+            ModVersion = STR("1.1.0");
             ModAuthors = STR("CaitGPT");
             ModDescription = STR("OG Enemy Skill: the Enemy Skill Materia learns by being hit, as in the original");
             wchar_t path[MAX_PATH]{};

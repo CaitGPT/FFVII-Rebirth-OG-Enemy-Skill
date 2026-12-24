@@ -70,7 +70,7 @@ def py_read(data):
         expected = (i // 1024) * 10000000 + 600000 + i % 1024
         if cid == expected and item == ENEMY_SKILL:
             copies += 1
-            if b[at + OWNER_AT] < 7:
+            if b[at + OWNER_AT] < 9:
                 mask |= 1 << b[at + OWNER_AT]
     learned = [x for x in struct.unpack_from(f"<{PLACES}i", b, LIST) if x]
     intel = sum((b[FLAGS + f // 8] >> (f % 8)) & 1 for f in INTEL)

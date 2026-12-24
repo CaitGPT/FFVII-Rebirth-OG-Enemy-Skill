@@ -80,6 +80,12 @@ The mod writes `OGEnemySkill.log` in `End\Binaries\Win64\ue4ss\Mods\OGEnemySkill
 - `functions: ... - ...`: the mod did not find a part of the game it needs and stays off. This is to be expected on a game version it
   doesn't know. Please open an issue with the log.
 
+## Zack and Sephiroth
+
+The mod doesn't put them in your party; other mods do. If one of them is there, he learns by being hit and uses the eight new skills like
+everyone else. The game's own seven Enemy Skills (Sonic Boom and the rest) are another matter: the game has no animations of them for these two, so
+they need a mod that adds some, such as [Zack and Sephiroth Combat Fix](https://www.nexusmods.com/finalfantasy7rebirth/mods/658).
+
 ## Other mods
 
 It replaces none of the game's files, so it works beside mods that change abilities or battle animations. We tested it with Cloud Unleashed,

@@ -6,7 +6,7 @@ a = sys.argv[sys.argv.index('--') + 1:]; out = a[0]; pick = [int(x) for x in a[1
 clear(); acts = []
 for spec in a[4:]:
     p = spec.split(':'); r = Rig(p[0]); r.arm.location.y = float(p[2]); r.arm.location.x = float(p[3]) if len(p) > 3 and p[3] else 0
-    if len(p) > 4: weapon(r, p[4])
+    if len(p) > 4: weapon(r, p[4], 'L_Weapon_a' if p[0] == 'PC0010_00' else 'R_Weapon_a')      # Sephiroth is left-handed
     z = np.load(f'{A}/tracks/{p[1]}.npz'); acts.append((r, {k: z[k] for k in z.files}))
 cam = stage(w, h); n = max(len(next(iter(t.values()))) for _, t in acts); os.makedirs(os.path.dirname(out), exist_ok=True)
 mid = sum(r.arm.location.y for r, _ in acts) / len(acts); high = float(os.environ.get('AIM_Z', .8))

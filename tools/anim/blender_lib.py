@@ -7,6 +7,7 @@ EXP = A + '/export'
 MODEL = {'EN0201_00': 'Enemy/EN0201_00_Goblin_StandardEnd2', 'EN2226_00': 'Enemy/EN2226_00_2Faced_StandardEnd2', 'EB2140_00': 'Enemy/EB2140_00_GiNattak_Standard', 'EN2233_00': 'Enemy/EN2233_00_TouchMe_StandardEnd2',
          'EN2202_00': 'Enemy/EN2202_00_Dragon_StandardEnd2', 'EB2000_00': 'Enemy/EB2000_00_MateriaKeeper_Standard', 'EB2010_00': 'Enemy/EB2010_00_MidgarZolom_Standard', 'EN1001_00': 'Enemy/EN1001_00_Sweeper_Standard', 'PC0000_00': 'Player/PC0000_00_Cloud_Standard', 'PC0001_00': 'Player/PC0001_00_Barret_Standard', 'PC0002_00': 'Player/PC0002_00_Tifa_Standard',
          'PC0003_00': 'Player/PC0003_00_Aerith_Standard', 'PC0004_00': 'Player/PC0004_00_RedXIII_Standard', 'PC0005_00': 'Player/PC0005_00_Yuffie_Standard', 'PC0007_00': 'Player/PC0007_00_CaitSith_Standard',
+         'PC0009_00': 'Player/PC0009_00_Zack_Standard', 'PC0010_00': 'Player/PC0010_00_Sephiroth_Standard', 'WE1021_00': 'Weapon/WE1021_00_SephirothIllusion_Masamune',
          'WE0000_00': 'Weapon/WE0000_00_Cloud_BusterSword', 'WE0001_00': 'Weapon/WE0001_00_Barret_GatlingGun', 'WE0002_00': 'Weapon/WE0002_00_Tifa_LeatherGlove', 'WE0003_00': 'Weapon/WE0003_00_Aerith_GuardRod',
          'WE0004_00': 'Weapon/WE0004_00_RedXIII_MythrilColor', 'WE0005_00': 'Weapon/WE0005_00_Yuffie_Shuriken', 'WE0007_00': 'Weapon/WE0007_00_CaitSith_Megaphone'}
 

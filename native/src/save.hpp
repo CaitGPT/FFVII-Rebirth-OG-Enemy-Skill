@@ -5,7 +5,7 @@
 // Materia records (layout from Mastering Materia's detector.hpp and the 2026-12-06 static RE notes): 4096 records of
 // 32 bytes at block + 0xBFA58; +0 copy id (part * 10,000,000 + 600000 + slot, -1 when free), +4 the item's UniqueId
 // (Enemy Skill is 12003), +0x11 the owner: the party member who has it equipped, numbered as EPlayerType (Cloud 0,
-// Barret 1, Tifa 2, Aerith 3, Red XIII 4, Yuffie 5, Cait Sith 6; 7 and 8 are guests), 0x10 when nobody does. Materia
+// Barret 1, Tifa 2, Aerith 3, Red XIII 4, Yuffie 5, Cait Sith 6, Zack 7, Sephiroth 8), 0x10 when nobody does. Materia
 // Loadouts uses the same numbering for this byte and proved it in game; 500 library saves: Enemy Skill copies held 0 or 0x10.
 //
 // The learned list (found 2026-12-20, OG Enemy Skill research): 100 int32 at block + 0x4471C, each the BattleAbility
@@ -24,7 +24,7 @@ namespace OGEnemySkill::SaveLayout
     constexpr int32_t CopyBase = 600000, MaxCopies = 4096, PartSize = 1024, PartStride = 10000000;
     constexpr int32_t ExpectedId(int i) { return (i / PartSize) * PartStride + CopyBase + i % PartSize; }
     constexpr uint8_t NoOwner = 0x10;
-    constexpr int PartyTypes = 7;   // EPlayerType CLOUD .. CAITSITH
+    constexpr int PartyTypes = 9;   // EPlayerType CLOUD .. CAITSITH, then ZACK and SEPHIROTH, whom other mods put in the party
     constexpr size_t RecordsSpan = size_t(MaxCopies) * MateriaSize;
 
     constexpr size_t LearnedListAt = 0x4471C;   // offline test only; the mod reads it from the game's code

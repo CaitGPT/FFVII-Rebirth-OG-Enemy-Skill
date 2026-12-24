@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0
+
+- Zack and Sephiroth, for players whose other mods put them in the party: they use the eight new skills, with animations of their own, and an
+  enemy's skill that hits one of them teaches it.
+
 ## 1.0.1
 
 - Fixed: the game crashed ("Fatal error!") in Combat Settings, Set Shortcuts, when another mod replaced the game's ability table, as Cloud Unleashed

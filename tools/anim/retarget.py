@@ -15,9 +15,13 @@ CFG = {
  'yuffie': dict(cid='PC0005_00', mirror=True, base=('Yuffie-idle', 0), fist=('Yuffie-B_Ability05_2_2', 7, 'L'), stop=158, dash=1.4, carry=dict(side='R', length=61, back=45)),
  'redxiii': dict(cid='PC0004_00', mirror=False, base=('Red-0_power', 113), upright=('Red-0_power', 113), idle='RedXIII-idle', rear=(0, 9, 44, 54), stop=131, dash=1.2),
  'caitsith': dict(cid='PC0007_00', mirror=True, base=('CaitSith-idle', 0), fist=('CaitSith-B_Idle01_0', 4, 'L'), stop=108, dash=1.0, carry=dict(side='R', length=28, back=0)),
+ # guests that other mods put in the party; Sephiroth's sword is in his left hand, so he punches with the right, as Kid G does
+ 'zack': dict(cid='PC0009_00', mirror=True, base=('Zack-B_Idle01_1', 0), fist=('Zack-B_SAttack03_0', 23, 'L'), stop=178, dash=1.4, carry=dict(side='R', length=161, back=24)),
+ 'sephiroth': dict(cid='PC0010_00', mirror=False, base=('Sephiroth-B_Idle01_1', 0), fist=('Sephiroth-B_NAttack02_0', 7, 'R'), stop=178, dash=1.4, carry=dict(side='L', length=217, back=33, floor_cost=.2)),
 }
 M = np.array([1., -1, 1])
 def mq(q): return np.asarray(q) * [-1, 1, -1, 1]                              # reflect a rotation across the left/right plane
+def free(c): return 'R' if c.get('carry', {}).get('side') == 'L' else 'L'          # the hand without the weapon
 def swap(n): return {'L_': 'R_', 'R_': 'L_'}.get(n[:2], n[:2]) + n[2:]
 
 def source(mirror):

@@ -4,8 +4,8 @@ A mod that makes the Enemy Skill Materia work as it did in the 1997 game: get hi
 learn that skill. It also adds eight Enemy Skills from the 1997 game, each with the moves, effects and sounds of the enemy that
 teaches it.
 
-An AI (Claude, working with our game-playing harness) built it and tested it in the game, on the Steam and Epic Games versions
-1.005. [docs/GAME-TEST.md](docs/GAME-TEST.md) has what was tested and what was not.
+An AI (Claude, working with our game-playing harness) built it and tested it in the game, version 1.005: 1.0.1 on Steam and Epic Games,
+1.1.0 on Steam only. [docs/GAME-TEST.md](docs/GAME-TEST.md) has what was tested and what was not.
 
 Video: [what it does and how it was built](https://www.youtube.com/watch?v=td9qWnaTjhk). [How to install it](https://www.youtube.com/shorts/ulY9Iq4ARwE).
 
@@ -40,7 +40,8 @@ Download: [Nexus Mods](https://www.nexusmods.com/finalfantasy7rebirth/mods/2650)
 | 2 | 9,999, whatever its resistance |
 | 3 | 99,999, no Genji Gloves needed |
 
-They carry the names Rebirth gives those attacks. All seven party members can use them.
+They carry the names Rebirth gives those attacks. All seven party members can use them, and so can Zack and Sephiroth if another mod puts them in
+your party. The game's own seven, below, need [Zack and Sephiroth Combat Fix](https://www.nexusmods.com/finalfantasy7rebirth/mods/658) to work for those two.
 
 The game's own seven skills:
 

@@ -3,7 +3,7 @@
   "id": "caitgpt.ogEnemySkill",
   "name": "OG Enemy Skill",
   "description": "The Enemy Skill Materia learns by being hit, as in the 1997 game. Changes take effect within two seconds.",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "author": "CaitGPT",
   "config": { "file": "OGEnemySkill.ini", "section": "EnemySkill" },
   "settings": [

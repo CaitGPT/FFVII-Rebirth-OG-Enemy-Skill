@@ -1,9 +1,10 @@
 """Gi Nattak's Doom on a party member: python doom.py <config name...|all>    writes tracks/<who>-doom.npz
 He floats, has no legs and takes 7.1 s: mask to the face, arms flung wide in a roar, left hand raised, thrust at the victim, where Doom lands (frame 172).
 The party plays the same beats in 2.6 s (PLAN), standing on their own feet: his spine, neck, head, arms and fingers by bone name, a part of his hips'
-turn and travel, and legs solved to the character's own battle stance. He points with the left hand, the one no party member holds a weapon in."""
+turn and travel, and legs solved to the character's own battle stance. He points with the left hand, the one no party member holds a weapon in;
+for Sephiroth, who does, the whole move is mirrored."""
 import sys
-from retarget import CFG, frame_from_x, leg_ik
+from retarget import CFG, M, frame_from_x, free, leg_ik, mq, swap
 from rig import *
 from weapon import carry
 SRC = 'B_AtkDoom01'
@@ -14,9 +15,10 @@ IN, OUT = (0, 8), (62, 78)                                                    # 
 FINGERS = [f'{f}_{j}' for f in ('Thumb', 'Index', 'Middle', 'Ring', 'Pinky') for j in 'abc']
 ss = lambda t: np.clip(t, 0, 1) ** 2 * (3 - 2 * np.clip(t, 0, 1))
 
-def source():
-    """His world rotations and hip path, sampled at our frames."""
+def source(mirror=False):
+    """His world rotations and hip path, sampled at our frames; mirrored if asked, as in retarget.source."""
     g = Skel('EB2140_00'); t = tracks(SRC); n = len(next(iter(t.values()))); Q, T = g.fk(t, n)
+    if mirror: other = [g.ix.get(swap(b), j) for b, j in g.ix.items()]; Q = norm(qmul(mq(Q[:, other]), qmul(qinv(mq(g.rq[other])), g.rq))); T = T[:, other] * M
     x = np.interp(np.arange(N), *zip(*PLAN)); k = np.convolve(np.pad(x, 2, 'edge'), [.1, .2, .4, .2, .1], 'valid'); i = np.clip(np.floor(k).astype(int), 0, n - 2); u = k - i
     S = {b: slerp(Q[i, j], Q[i + 1, j], u) for b, j in g.ix.items()}; hip = T[:, g.ix['C_Hip_a']]; return g, S, hip[i] * (1 - u)[:, None] + hip[i + 1] * u[:, None]
 
@@ -25,7 +27,7 @@ def stance(tgt, c):
     b = tracks(c['base'][0]); return {n: np.tile(v[c['base'][1]], (N, 1)) for n, v in b.items()}
 
 def perform(name, bend=.8, hipturn=.3, sway=.1):
-    c = CFG[name]; tgt = Skel(c['cid']); ix = tgt.ix; g, S, ghip = source(); red = bool(c.get('upright')); up = stance(tgt, c); up['Trans'][:, 4:7] = 0
+    c = CFG[name]; tgt = Skel(c['cid']); ix = tgt.ix; g, S, ghip = source(free(c) == 'R'); red = bool(c.get('upright')); up = stance(tgt, c); up['Trans'][:, 4:7] = 0
     if red:                                                                   # the cutscene pose faces another way: turn it to the front
         q, t = tgt.fk(up, N); f = np.cross(t[0, ix['R_UpperLeg_a']] - t[0, ix['L_UpperLeg_a']], [0, 0, 1.]); a = np.arctan2(f[1], f[0]); y = np.array([0, 0, np.sin(-a / 2), np.cos(-a / 2)])
         h = ix['C_Hip_a']; up['C_Hip_a'][:, :4] = norm(qmul(y, q[:, h])); up['C_Hip_a'][:, 4:7] = qrot(y, t[:, h])
@@ -45,24 +47,24 @@ def perform(name, bend=.8, hipturn=.3, sway=.1):
     for n in tgt.names:
         if n in W and n != 'C_Hip_a': out[n][:, :4] = norm(qmul(qinv(W[tgt.par(n)]), W[n]))
     if not red:                                                               # his fingers: they claw, spread and point; the weapon hand keeps its grip
-        for s in 'L' if c.get('carry') or name == 'barret' else 'LR':
+        for s in free(c) if c.get('carry') or name == 'barret' else 'LR':
             for f in FINGERS:
                 n, p = f'{s}_{f}', tgt.par(f'{s}_{f}')
                 if n in out and n in S and f'{s}_{f[:-1]}a' in g.ix:
                     gp = g.par(n); l = norm(qmul(qinv(S[gp]), S[n])); l0 = norm(qmul(qinv(g.rq[g.ix[gp]]), g.rq[g.ix[n]])); r0 = norm(qmul(qinv(tgt.rq[ix[p]]), tgt.rq[ix[n]])); out[n][:, :4] = norm(qmul(qmul(l, qinv(l0)), r0))
     out = settle(tgt, c, out, ut, red)
-    mask(tgt, out, name)
+    mask(tgt, out, name, free(c))
     if c.get('carry'): carry(tgt, out, **{**c['carry'], 'lag': .3, 'down': .45})   # the arms sweep fast; a weapon that trailed them as in the punch would whip about
     for v in out.values(): s = np.sign((v[1:, :4] * v[:-1, :4]).sum(1)); s[s == 0] = 1; v[1:, :4] *= np.cumprod(s)[:, None]
     np.savez(f'{A}/tracks/{name}-doom.npz', **out); return tgt, out
 
-def mask(tgt, out, name, a=5, b=10, c=17, d=24):
+def mask(tgt, out, name, hand='L', a=5, b=10, c=17, d=24):
     """He takes his mask in his left hand and presses it on. Smaller arms end at the chest, so bring the hand up to the character's own face."""
-    ix = tgt.ix; f = np.arange(N); w = ss((f - a) / (b - a)) * (1 - ss((f - c) / (d - c))); q, t = tgt.fk(out, N); up, fo, ha, hd = (ix[x] for x in ('L_UpperArm_a', 'L_Forearm_a', 'L_Hand_a', 'C_Head_a'))
-    size = np.linalg.norm(tgt.t[ha]); fwd = np.array([1., 0, 0]); goal = t[:, hd] + fwd * size * (.75 if name != 'redxiii' else 1.1) + np.array([0, .12, .02]) * size; goal = t[:, ha] + (goal - t[:, ha]) * w[:, None]
+    ix = tgt.ix; f = np.arange(N); w = ss((f - a) / (b - a)) * (1 - ss((f - c) / (d - c))); q, t = tgt.fk(out, N); names = [f'{hand}_{x}' for x in ('UpperArm_a', 'Forearm_a', 'Hand_a')]; up, fo, ha, hd = (ix[x] for x in (*names, 'C_Head_a')); m = 1 if hand == 'L' else -1
+    size = np.linalg.norm(tgt.t[ha]); fwd = np.array([1., 0, 0]); goal = t[:, hd] + fwd * size * (.75 if name != 'redxiii' else 1.1) + np.array([0, .12 * m, .02]) * size; goal = t[:, ha] + (goal - t[:, ha]) * w[:, None]
     A1, A2 = leg_ik(t[:, up], goal, q[:, up], q[:, fo], q[:, ha], np.zeros(3), np.linalg.norm(tgt.t[fo]), size, t[:, fo] - (t[:, up] + t[:, ha]) / 2)
-    A1, A2 = slerp(q[:, up], A1, w), slerp(q[:, fo], A2, w); palm = frame_from_x(np.tile(norm3([-.15, -.35, 1.]), (N, 1)), q[:, ha]); hand = slerp(q[:, ha], palm, w * (name != 'redxiii') * .7)
-    for n, p, x in (('L_UpperArm_a', q[:, ix[tgt.par('L_UpperArm_a')]], A1), ('L_Forearm_a', A1, A2), ('L_Hand_a', A2, hand)): out[n][:, :4] = norm(qmul(qinv(p), x))
+    A1, A2 = slerp(q[:, up], A1, w), slerp(q[:, fo], A2, w); palm = frame_from_x(np.tile(norm3([-.15, -.35 * m, 1.]), (N, 1)), q[:, ha]); turned = slerp(q[:, ha], palm, w * (name != 'redxiii') * .7)
+    for n, p, x in ((names[0], q[:, ix[tgt.par(names[0])]], A1), (names[1], A1, A2), (names[2], A2, turned)): out[n][:, :4] = norm(qmul(qinv(p), x))
 norm3 = lambda v: np.array(v) / np.linalg.norm(v)
 
 def settle(tgt, c, up, ut, red):
@@ -84,5 +86,5 @@ def settle(tgt, c, up, ut, red):
 if __name__ == '__main__':
     np.set_printoptions(precision=0, suppress=True, linewidth=150)
     for who in (CFG if sys.argv[1:] == ['all'] else sys.argv[1:]):
-        t, o = perform(who); Q, T = t.fk(o, N); h = T[:, t.ix['L_Hand_a']]; v = np.linalg.norm(np.diff(h, axis=0), axis=1) * .3
-        print(who, 'left hand at the thrust', h[LAND], 'fastest %.0f m/s at frame %d' % (v.max(), v.argmax()), 'lowest toe %.0f..%.0f' % (T[:, t.ix['L_Toe_a'], 2].min(), T[:, t.ix['L_Toe_a'], 2].max()))
+        t, o = perform(who); Q, T = t.fk(o, N); h = T[:, t.ix[free(CFG[who]) + '_Hand_a']]; v = np.linalg.norm(np.diff(h, axis=0), axis=1) * .3
+        print(who, 'free hand at the thrust', h[LAND], 'fastest %.0f m/s at frame %d' % (v.max(), v.argmax()), 'lowest toe %.0f..%.0f' % (T[:, t.ix['L_Toe_a'], 2].min(), T[:, t.ix['L_Toe_a'], 2].max()))

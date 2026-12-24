@@ -11,6 +11,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from clip import ACL, Clip
 from notifies import load, main_export, prop, simple
+from retarget import CFG, free as free_hand
 from rig import A, Skel, qmul, tracks
 
 from paths import MAPPINGS as MAP, UASSETGUI as GUI
@@ -23,7 +24,8 @@ MOVES = {'punch': dict(clip=NAME, frames=66, of=GOBLIN), 'doom': dict(clip='B_At
          'frog': dict(clip='B_AtkFrogTune01', frames=85, of=FROG), 'fire': dict(clip='B_AtkIncinerate01', frames=84, of=DRAGON), 'trine': dict(clip='B_AtkTrine01', frames=90, of=KEEPER),
          'beta': dict(clip='B_AtkBeta01', frames=108, of=ZOLOM), 'matra': dict(clip='B_AtkSaturation01', frames=84, of=SWEEPER)}
 WHO = {'cloud': ('PC0000', 'PC0000_Cloud', 'L'), 'barret': ('PC0001', 'PC0001_Barret', 'L'), 'tifa': ('PC0002', 'PC0002_Tifa', 'R'), 'aerith': ('PC0003', 'PC0003_Aerith', 'L'),
-       'redxiii': ('PC0004', 'PC0004_RedXIII', 'R'), 'yuffie': ('PC0005', 'PC0005_Yuffie', 'L'), 'caitsith': ('PC0007', 'PC0007_CaitSith', 'L')}
+       'redxiii': ('PC0004', 'PC0004_RedXIII', 'R'), 'yuffie': ('PC0005', 'PC0005_Yuffie', 'L'), 'caitsith': ('PC0007', 'PC0007_CaitSith', 'L'),
+       'zack': ('PC0009', 'PC0009_Zack', 'L'), 'sephiroth': ('PC0010', 'PC0010_Sephiroth', 'R')}
 HIT = .755, .1                                                                # the hit window: start and length in seconds
 BANK = {GOBLIN: '/Game/Sound/SE/Character/Enemy/SE_EN0201_00_Goblin_StandardEnd2', GI: '/Game/Sound/SE/Character/Enemy/SE_EB2140_00_GiNattak_Standard',
         FACES: '/Game/Sound/SE/Character/Enemy/SE_EN2226_00_2Faced_StandardEnd2', FROG: '/Game/Sound/SE/Character/Enemy/SE_EN2233_00_TouchMe_StandardEnd2',
@@ -154,11 +156,11 @@ def build(who, move='punch'):
         free(.95); return 1.8 if red else 1.95
     def doom():
         """Gi Nattak's beats at our times (doom.py): mask on 0.3-0.6 s, roar 0.7-1.2, hand up 1.6, thrust 1.83, where his script gives Doom."""
-        sound('SE_EB2140_B_AtkDoom01_mask', .13, 'L_Hand_a'); effect('FX_EB2140_Doom_Eye_01', .2, .7, 'Face_Eyes01', .3)
+        hand = free_hand(CFG[who]) + '_Hand_a'; sound('SE_EB2140_B_AtkDoom01_mask', .13, hand); effect('FX_EB2140_Doom_Eye_01', .2, .7, 'Face_Eyes01', .3)
         add(cloud, 'EndAnimNotifyStateBattleTargetCorrectionDirection', 0, .46)
         sound('SE_EB2140_B_AtkDoom01_shout', .6); effect('FX_EB2140_Doom_Body_01', .6, 1.3, 'Body_Center01', .3); add(own, 'EndAnimNotifyPlayVoice', .66)
         add(cloud, 'EndAnimNotifyStateBattleTargetCorrectionDirection', 1.4, .2, nth=1)
-        sound('SE_EB2140_B_AtkMagic01_2_move', 1.63, 'L_Hand_a'); hit(1.83, .1); sound('FX_EB2140_Doom_Hit_01', 1.9); free(2.0); return 2.5
+        sound('SE_EB2140_B_AtkMagic01_2_move', 1.63, hand); hit(1.83, .1); sound('FX_EB2140_Doom_Hit_01', 1.9); free(2.0); return 2.5
     def roulette(face):
         """Two Face's hum while it turns, the aura of the face that shows, and that face's own last act: the healing mist, or the bomb, which the
         damage row sets off at the target."""

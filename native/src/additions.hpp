@@ -125,11 +125,17 @@ namespace OGEnemySkill::Additions
     }
 
     // ---- Animations ----
-    constexpr const wchar_t* Folders[] = {L"PC0000_Cloud", L"PC0001_Barret", L"PC0002_Tifa", L"PC0003_Aerith", L"PC0004_RedXIII", L"PC0005_Yuffie", L"PC0007_CaitSith"};
+    // Whose motion set gets which clips. The guests are party members only with another mod (Zack and Sephiroth, who has a second set for his winged
+    // form): their clips are loaded when their motion set is, so they cost nothing in a game without them.
+    struct Member { const wchar_t *set, *clips; bool guest; };
+    constexpr Member Members[] = {{L"PC0000_Cloud", L"PC0000_Cloud", false}, {L"PC0001_Barret", L"PC0001_Barret", false}, {L"PC0002_Tifa", L"PC0002_Tifa", false},
+                                  {L"PC0003_Aerith", L"PC0003_Aerith", false}, {L"PC0004_RedXIII", L"PC0004_RedXIII", false}, {L"PC0005_Yuffie", L"PC0005_Yuffie", false},
+                                  {L"PC0007_CaitSith", L"PC0007_CaitSith", false}, {L"PC0009_Zack", L"PC0009_Zack", true}, {L"PC0010_Sephiroth", L"PC0010_Sephiroth", true},
+                                  {L"PC0010_Sephiroth_Transform", L"PC0010_Sephiroth", true}};
     constexpr const wchar_t* Clips[] = {L"B_AtkGoblinPunch01", L"B_AtkGiDoom01", L"B_AtkRouletteSmile01", L"B_AtkRouletteScowl01", L"B_AtkFrogTune01",
                                         L"B_AtkIncinerate01", L"B_AtkTrine01", L"B_AtkBeta01", L"B_AtkSaturation01"};
     struct Who { FName set; std::vector<AnimSet::Entry> clips; bool loaded = false, told = false; };
-    inline std::array<Who, std::size(Folders)> who;
+    inline std::array<Who, std::size(Members)> who;
     inline UObject* kismet = nullptr;
     inline UFunction *load_now = nullptr, *if_loaded = nullptr;
     inline int map_at = -1;                                       // AnimationAssets in UEndAnimSet, from the game's own description of it
@@ -151,14 +157,14 @@ namespace OGEnemySkill::Additions
         Who& w = who[i];
         w.loaded = true;
         const ULONGLONG start = GetTickCount64();
-        const std::wstring folder = std::wstring(L"/Game/Motion/Player/") + Folders[i] + L"/Battle00";
+        const std::wstring folder = std::wstring(L"/Game/Motion/Player/") + Members[i].clips + L"/Battle00";
         for (const wchar_t* clip : Clips) {
             UObject* o = ByPath(load_now, L"Asset", FName((folder + L"/" + clip + L"." + clip).c_str(), FNAME_Add));
             if (!o) { Say("animation NOT FOUND: " + Learning::Narrow(folder + L"/" + clip)); continue; }
             if (!o->HasAnyInternalFlags(EInternalObjectFlags::RootSet)) o->SetRootSet();
             w.clips.push_back({Learning::Raw(FName(clip, FNAME_Add)), o});
         }
-        Say("animations of " + Learning::Narrow(Folders[i]) + ": " + std::to_string(w.clips.size()) + " loaded in " + std::to_string(GetTickCount64() - start) + " ms");
+        Say("animations of " + Learning::Narrow(Members[i].set) + ": " + std::to_string(w.clips.size()) + " loaded in " + std::to_string(GetTickCount64() - start) + " ms");
     }
     inline int AddTo(AnimSet::Map* map, const std::vector<AnimSet::Entry>* clips, std::vector<void*>* old)
     {
@@ -170,13 +176,14 @@ namespace OGEnemySkill::Additions
     {
         while (!spare.empty() && spare.front().second <= now) { FMemory::Free(spare.front().first); spare.erase(spare.begin()); }
         for (size_t i = 0; i < who.size(); ++i)
-            if (!who[i].loaded) { LoadClips(i); return; }          // one character a time, on frames of their own
+            if (!who[i].loaded && !Members[i].guest) { LoadClips(i); return; }          // one character a time, on frames of their own
         next_look = now + 500;
         for (size_t i = 0; i < who.size(); ++i) {
             Who& w = who[i];
-            if (w.clips.empty()) continue;
+            if (w.loaded && w.clips.empty()) continue;
             UObject* set = ByPath(if_loaded, L"SoftObject", w.set);
             if (!set) continue;
+            if (!w.loaded) { LoadClips(i); next_look = now + 16; return; }     // a guest has come
             if (map_at < 0) {
                 FProperty* p = nullptr;
                 for (FProperty* each : set->GetClassPrivate()->ForEachProperty()) if (each->GetName() == L"AnimationAssets") p = each;
@@ -190,7 +197,7 @@ namespace OGEnemySkill::Additions
             for (void* block : old) spare.push_back({block, now + 10000});
             if (added < 0 && w.told) continue;
             w.told = added < 0;
-            Say("motion set of " + Learning::Narrow(Folders[i]) + (added < 0 ? ": NOT ADDED, not as expected" : ": +" + std::to_string(added) + " animations, " + std::to_string(map->count) + " in all"));
+            Say("motion set of " + Learning::Narrow(Members[i].set) + (added < 0 ? ": NOT ADDED, not as expected" : ": +" + std::to_string(added) + " animations, " + std::to_string(map->count) + " in all"));
         }
     }
     // Every frame safe point; almost always only the comparison.
@@ -226,7 +233,7 @@ namespace OGEnemySkill::Additions
         if (!kismet || !load_now || !if_loaded) { Say("animations OFF: the engine's loading functions weren't found"); return; }
         Say("loading functions: " + Learning::Call(load_now).Shape() + "/ " + Learning::Call(if_loaded).Shape());
         for (size_t i = 0; i < who.size(); ++i)
-            who[i].set = FName((std::wstring(L"/Game/Motion/Player/") + Folders[i] + L"/Battle00.Battle00").c_str(), FNAME_Add);
+            who[i].set = FName((std::wstring(L"/Game/Motion/Player/") + Members[i].set + L"/Battle00.Battle00").c_str(), FNAME_Add);
         animations = true;
     }
 }

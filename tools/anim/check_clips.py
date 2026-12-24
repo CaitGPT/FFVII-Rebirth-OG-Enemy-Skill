@@ -8,7 +8,7 @@
 5. The swing sounds name Kid G's sound bank themselves, and the clip's package imports it: a character sound notify looks in the character's own.
 And for the other enemies' moves, before any game test:
 6. Every sound names that enemy's bank and is in it; every effect is in that enemy's pack, on a socket the character has, made smaller for the giants.
-7. Nobody leaves the spot; Doom comes when the left hand is thrust out in front; the smile faces the enemy when it takes effect and the scowl's back does;
+7. Nobody leaves the spot; Doom comes when the free hand is thrust out in front; the smile faces the enemy when it takes effect and the scowl's back does;
    the frog's song comes head down, and the breath, the beam, the lightning and the missiles with the body thrown forward."""
 import glob, json, os, sys
 import numpy as np
@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from clip import Clip
 from make_clip import A, BANK, DRAGON, FX, GI, KEEPER, ZOLOM, MOVES, NAME, PKG, RATE, WHO, load, main_export, prop, simple
 from pack import package_id
-from retarget import CFG
+from retarget import CFG, free
 from rig import Skel, qinv, qmul, qrot
 from zen import container_header, parse
 AHEAD = 45                                                                    # cm at most between the knuckles and the middle of a human-sized target, where the game stops the root
@@ -67,7 +67,7 @@ def other(who, move):
             q = x['m_NiagaraCreateParams']; f = q['m_NiagaraParameterInfo']['m_Template']['m_Template']['AssetPath']['AssetName'].split('.')[1]; size = q['m_Scale']['m_Scale']['X']; assert f.encode() in pack and q['m_SocketName'].encode() in model and (size < .5) == (m['of'] in (GI, DRAGON, KEEPER, ZOLOM)), (f, q['m_SocketName'], size); count[1] += 1
     s = Skel(cid + '_00'); c = Clip(f"{A}/build/End/Content/Motion/Player/{folder}/Battle00/{m['clip']}"); k = c.decode(); t = {s.names[b]: k[:, i] for i, b in enumerate(c.tracks)}; Q, T = s.fk(t, len(k)); f = int(np.ceil(hit * RATE)); assert np.ptp(T[:, s.ix['Trans']], 0).max() < .1, f'{who} {move}: the root moves'
     assert np.abs(np.abs((t['Trans'][:, :4] * [-.5, .5, -.5, .5]).sum(1)) - 1).max() < 1e-4, f'{who} {move}: the root is turned'
-    if move == 'doom': h = T[:, s.ix['L_Hand_a'], 0] - T[:, s.ix['C_Hip_a'], 0]; assert h[f] > .85 * h.max() and count == [4, 2], (who, h[f], h.max(), count); return round(float(h[f]))
+    if move == 'doom': h = T[:, s.ix[free(CFG[who]) + '_Hand_a'], 0] - T[:, s.ix['C_Hip_a'], 0]; assert h[f] > .85 * h.max() and count == [4, 2], (who, h[f], h.max(), count); return round(float(h[f]))
     head = T[f, s.ix['C_Head_a']] - T[f, s.ix['C_Hip_a']]; size = np.linalg.norm(s.rt[s.ix['C_Head_a']] - s.rt[s.ix['C_Hip_a']]); assert count == dict(frog=[6, 2], fire=[2, 1], trine=[8, 2], beta=[5, 1], matra=[4, 8]).get(move, count), (who, move, count)
     if move == 'frog': up = qrot(qmul(Q[f, s.ix['C_Hip_a']], qinv(Q[0, s.ix['C_Hip_a']])), np.array([0, 0, 1.]))[2]; assert up < -.6, (who, up); return round(float(np.degrees(np.arccos(up))))   # not head below hips: Red XIII's spine is level
     if move in ('fire', 'trine', 'beta', 'matra'): assert head[0] > .15 * size, (who, move, head); return round(float(head[0]))
