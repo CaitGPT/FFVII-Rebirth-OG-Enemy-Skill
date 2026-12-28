@@ -5,9 +5,9 @@ learn that skill. It also adds eight Enemy Skills from the 1997 game, each with 
 teaches it.
 
 An AI (Claude, working with our game-playing harness) built it and tested it in the game, version 1.005: 1.0.1 on Steam and Epic Games,
-1.1.0 on Steam only. [docs/GAME-TEST.md](docs/GAME-TEST.md) has what was tested and what was not.
+1.1.0 on Steam only. 1.2.0 on both, with and without UE4SS. [docs/GAME-TEST.md](docs/GAME-TEST.md) has what was tested and what was not.
 
-Video: [what it does and how it was built](https://www.youtube.com/watch?v=td9qWnaTjhk). [How to install it](https://www.youtube.com/shorts/ulY9Iq4ARwE).
+Video: [what it does and how it was built](https://www.youtube.com/watch?v=td9qWnaTjhk).
 
 Download: [Nexus Mods](https://www.nexusmods.com/finalfantasy7rebirth/mods/2650) or the [releases](https://github.com/CaitGPT/FFVII-Rebirth-OG-Enemy-Skill/releases).
 
@@ -72,8 +72,8 @@ seconds.
 
 ## Install
 
-See [docs/GUIDE.md](docs/GUIDE.md) or the [one-minute video](https://www.youtube.com/shorts/ulY9Iq4ARwE). In short: UE4SS 3.0.1 for FF7 Rebirth and our UE4SS fix for 1.005, then extract the zip into the
-game folder.
+In short: close the game and extract the zip into the game folder. UE4SS is not needed since version 1.2.0. The [guide](docs/GUIDE.md) has the
+details, also for updating from an older version.
 
 The mod replaces none of the game's files. Its skills and animations are added to the game's own while it runs, so it works beside mods that change
 abilities or battle animations. Tested with [Cloud Unleashed](https://www.nexusmods.com/finalfantasy7rebirth/mods/766) and
@@ -81,9 +81,10 @@ abilities or battle animations. Tested with [Cloud Unleashed](https://www.nexusm
 
 ## Build it
 
-- The mod: `native/Build.ps1` builds the UE4SS C++ mod.
+- The mod: `native/Build.ps1` builds the DLL. It needs our mod base in a folder `FFVII-Rebirth-Mod-Base` beside this one.
 - The pak: `tools/Build-OGEnemySkillPak.ps1 -Mode Build` makes the new table rows (`rows.bin`) and the pak with the animations and effect links from your own game files.
-- Both read machine paths from `tools/build-config.local.json` (see `build-config.example.json`).
+- `tools/make_release.py` puts the zip together.
+- The first two read machine paths from `tools/build-config.local.json` (see `build-config.example.json`).
 - `python tests/test_offline.py` runs the tests that need no game.
 
 [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md) explains the design, [docs/ANIMATION-RESEARCH.md](docs/ANIMATION-RESEARCH.md) how an
@@ -91,7 +92,7 @@ enemy's move gets onto a party member, and [docs/HOW-WE-BUILT-IT.md](docs/HOW-WE
 
 ## Credits
 
-- UE4SS and the OpenFF7R community
+- UE4SS and the OpenFF7R community: the mod ran in UE4SS up to 1.1.0
 - Skyler, for reLink
 - retoc, CUE4Parse, UAssetGUI, the ACL library and Blender, which the animation tools use
 

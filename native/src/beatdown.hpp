@@ -17,10 +17,8 @@
 // GetPower, GetHitBonusParameter and GetHPPercent. If anything isn't as expected, the rule stays off and the log says so.
 #pragma once
 
-#include <Windows.h>
-#include <Mod/CppUserModBase.hpp>
-#include <Unreal/UObjectGlobals.hpp>
-#include <Unreal/UFunction.hpp>
+#include <rb.h>
+#include <rebirth_addr/rebirth_addr.h>
 
 #include <array>
 #include <cstddef>
@@ -32,34 +30,30 @@
 #include <iterator>
 #include <string>
 
-#include "detour.hpp"
 #include "rule.hpp"
 #include "sites.hpp"
 
 namespace OGEnemySkill::Beatdown
 {
-    using namespace RC::Unreal;
-
-    inline const uint8_t* Native(const wchar_t* path)
+    // The code of a native function, by the names in the game's own registration tables: in the mod base's clean copy of the EXE or in the game
+    inline const uint8_t* Native(const char* cls, const char* function)
     {
-        auto* f = UObjectGlobals::StaticFindObject<UFunction*>(nullptr, nullptr, path);
-        return f ? reinterpret_cast<const uint8_t*>(f->GetFuncPtr()) : nullptr;
+        return reinterpret_cast<const uint8_t*>(rebirth_addr::native(rebirth_addr::class_sites(cls), function).exec);
     }
-    inline void Resolve()
+    // In the mod's search. `exe`: where the game is in memory.
+    inline void Resolve(uintptr_t exe)
     {
-        const uint8_t* power = Native(STR("/Script/EndDataObject.EndDataObjectBattleDamageSourceBlueprint:GetPower"));
-        const uint8_t* bonus = Native(STR("/Script/EndDataObject.EndDataObjectBattleDamageSourceBlueprint:GetHitBonusParameter"));
-        const uint8_t* hp = Native(STR("/Script/EndGame.EndBattleAPI:GetHPPercent"));
+        const uint8_t* power = Native("EndDataObjectBattleDamageSourceBlueprint", "GetPower");
+        const uint8_t* bonus = Native("EndDataObjectBattleDamageSourceBlueprint", "GetHitBonusParameter");
+        const uint8_t* hp = Native("EndBattleAPI", "GetHPPercent");
         if (power) power_at = FieldOf(power);
         if (bonus) marker_at = FieldOf(bonus);
         const bool calls = hp && HpCalls(hp);
-        ready = power_at > 0 && power_at < 0x1000 && marker_at > 0 && marker_at < 0x1000 && power_at != marker_at && calls;
-        if (log) {
-            char line[200];
-            std::snprintf(line, sizeof(line), "Goblin Beatdown rule %s: Power +0x%x, marker +0x%x, HP +0x%x of +0x%x, natives %d%d%d, x%d from %d points ahead",
-                          ready ? "on" : "OFF", power_at, marker_at, hp_at, hp_max_at, power != nullptr, bonus != nullptr, hp != nullptr, multiplier.load(), lead.load());
-            log(line);
-        }
+        const uint32_t battle = calls ? rebirth_addr::rva_of(battle_of) : 0;
+        battle_of = exe + battle;
+        ready = power_at > 0 && power_at < 0x1000 && marker_at > 0 && marker_at < 0x1000 && power_at != marker_at && battle;
+        rb::Log("Goblin Beatdown rule %s: Power +0x%x, marker +0x%x, HP +0x%x of +0x%x, natives %d%d%d, x%d from %d points ahead",
+                ready ? "on" : "OFF", power_at, marker_at, hp_at, hp_max_at, power != nullptr, bonus != nullptr, hp != nullptr, multiplier.load(), lead.load());
     }
 
     // ---- The help lines ----
@@ -130,9 +124,7 @@ namespace OGEnemySkill::Beatdown
             if (verbose && log && asked < 6 && ++asked <= 6) log("help line " + std::to_string(h) + (line ? " asked for" : " asked for, no vanilla line"));
             // Goblin Beatdown's line only while it is true: the damage formula is ours, its offsets were read, and the bonus is on.
             if (h == 0) {
-                if (!formula_ours || multiplier <= 1) return line;
-                std::call_once(resolved, resolve);
-                if (!ready) return line;
+                if (!formula_ours || !ready || multiplier <= 1) return line;
             }
             static const auto entries = [] {
                 std::array<std::array<Entry, std::size(Languages)>, std::size(Helps)> e;
@@ -148,30 +140,13 @@ namespace OGEnemySkill::Beatdown
         return text_lookup(table, key, language);
     }
 
-    inline void Start(std::function<void(const std::string&)> l)
+    inline void Start()
     {
-        log = std::move(l);
-        resolve = Resolve;
-        int count = 0;
-        const uintptr_t f = Sites::Find(Sites::DamageFormulaPattern, &count);
-        int count_text = 0;
-        const uintptr_t t = Sites::Find(Sites::TextLookupPattern, &count_text);
+        log = [](const std::string& s) { rb::Log("%s", s.c_str()); };
+        const auto &f = Sites::sites[Sites::DamageFormula], &t = Sites::sites[Sites::TextLookup];
         // The rule changes the damage, so it needs the text that says so, and the other way round.
-        if (!f || !t) {
-            if (log) log("Goblin Beatdown rule OFF: damage formula matched " + std::to_string(count) + ", text lookup " + std::to_string(count_text));
-            return;
-        }
-        text_lookup = reinterpret_cast<TextFn>(Detour::Prepare(Sites::base + t, Sites::TextLookupSteal));
-        formula = reinterpret_cast<FormulaFn>(Detour::Prepare(Sites::base + f, Sites::DamageFormulaSteal));
-        const bool a = text_lookup && Detour::Commit(Sites::base + t, reinterpret_cast<const void*>(&OnText), Sites::TextLookupSteal);
-        const bool b = formula && a && Detour::Commit(Sites::base + f, reinterpret_cast<const void*>(&OnFormula), Sites::DamageFormulaSteal);
-        formula_ours = b;
-        char line[160];
-        std::snprintf(line, sizeof(line), "Goblin Beatdown: damage formula +0x%llx %s, text lookup +0x%llx %s", (unsigned long long)f, b ? "taken over" : "NOT taken over",
-                      (unsigned long long)t, a ? "taken over" : "NOT taken over");
-        if (log) log(line);
-        // The three lookups cost the game thread up to 50 ms each, so they are done now, while the game starts. If its functions
-        // aren't there yet, the first hit or help line does it, as before.
-        if (b && Native(STR("/Script/EndGame.EndBattleAPI:GetHPPercent"))) std::call_once(resolved, resolve);
+        if (!f.at || !t.at || !rb::Hook(t.name, t.at, OnText, &text_lookup)) { log("Goblin Beatdown rule OFF"); return; }
+        formula_ours = rb::Hook(f.name, f.at, OnFormula, &formula);
+        if (!formula_ours) log("Goblin Beatdown rule OFF");
     }
 }

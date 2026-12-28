@@ -3,8 +3,7 @@
 ## What you need
 
 - FINAL FANTASY VII REBIRTH on Windows, version 1.005 (Steam or Epic Games).
-- [RE-UE4SS FF7R](https://www.nexusmods.com/finalfantasy7rebirth/mods/267) (UE4SS 3.0.1) in `End\Binaries\Win64\ue4ss\`,
-  with our [UE4SS fix](https://www.nexusmods.com/finalfantasy7rebirth/mods/2521) for 1.005.
+- UE4SS is not needed since version 1.2.0. If you have it for other mods, keep it.
 - [reLink](https://www.nexusmods.com/finalfantasy7rebirth/mods/2635) if you want the settings in the game's menu. The mod
   works without it.
 
@@ -12,11 +11,23 @@
 
 1. Close the game.
 2. Extract the zip into your game folder, the one that contains `End`. It adds:
-   - `End\Binaries\Win64\ue4ss\Mods\OGEnemySkill`: the mod.
+   - `End\Mods\OGEnemySkill`: the mod and its settings.
    - `End\Content\Paks\~mods\OGEnemySkill_P`, three files: the new skills.
-   - `End\Mods\OGEnemySkill`: its settings.
+   - `End\Binaries\Win64\d3d9.dll`: starts the mod with the game. Our other mods without UE4SS bring the same file, so it doesn't
+     matter which of them you install last. If another mod has already put a `d3d9.dll` there, keep a copy of it: only one can be used.
 
-`mods.txt` needs no line.
+## Update from 1.1.0 or older
+
+Extract the new zip over the old version. This puts the settings back to the defaults, so keep your `OGEnemySkill.ini` if you changed it.
+
+The old version ran in UE4SS. The new one switches it off (it renames the old folder's `enabled.txt`, and sets a line for it in `mods.txt` to 0). If
+the old version was still running, a message asks you to start the game once more. After that you can delete
+`End\Binaries\Win64\ue4ss\Mods\OGEnemySkill`. Left there, it does nothing.
+
+## Switch it off
+
+With reLink 2.1 or later: Options, Mods. It counts from the next start. An older reLink shows the settings but doesn't stop the mod. The pak
+`OGEnemySkill_P` is an entry of its own there: switch both off or both on.
 
 ## Learning a skill
 
@@ -66,14 +77,15 @@ and in the [README](../README.md#settings). Changes take effect within two secon
 
 ## Uninstall
 
-Delete the two `OGEnemySkill` folders and the three `OGEnemySkill_P` files in `~mods`. Skills of the game's own that you learned stay
-learned.
+Delete `End\Mods\OGEnemySkill` and the three `OGEnemySkill_P` files in `~mods`. Delete `End\Binaries\Win64\d3d9.dll` too, unless another of
+our mods uses it: those have a file ending in `.mod.dll` in their folder in `End\Mods`. Skills of the game's own that you learned stay learned.
 
 ## Troubleshooting
 
-The mod writes `OGEnemySkill.log` in `End\Binaries\Win64\ue4ss\Mods\OGEnemySkill\`.
+The mod writes `OGEnemySkill.log` in `End\Mods\OGEnemySkill\`.
 
-- No log: UE4SS is not running. Look for `UE4SS.log` in the `ue4ss` folder, and check the UE4SS fix.
+- No log: the mod was not started. `End\Mods\RebirthStarter.log` lists the mods `d3d9.dll` started. If that is missing too, `d3d9.dll` is not in
+  `End\Binaries\Win64`, or belongs to another mod.
 - `NEW SKILLS OFF`: `rows.bin` is missing beside the log. Extract the zip again.
 - `animation NOT FOUND`: the three `OGEnemySkill_P` files are missing from `~mods`.
 - `NOT ADDED`: a table or motion set isn't as the mod expects, and the line says why. Please open an issue with the log.

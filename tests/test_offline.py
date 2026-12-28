@@ -13,8 +13,8 @@
 4. The pak's spec checks catch a disabled skill with rows, a missing row and a repeated UniqueId.
 5. With a built pak (tools/Build-OGEnemySkillPak.ps1): it was built from the current spec, its files match its
    manifest, and every value the spec sets reads back from the built tables (DataBuilder inspect).
-6. With a built rule_test.exe: Goblin Beatdown's rule and detour on a stand-in formula, and the offsets it reads from
-   each game executable's code.
+6. With a built rule_test.exe: Goblin Beatdown's rule on a stand-in formula, and, for each game executable, everything the mod finds in the
+   game's code: the offsets it reads, the functions it takes over and those it calls by name.
 7. With the pak's Work folder and the clips it was built from (tools/anim/check_clips.py): the new packages can be read
    the way the game's loader reads them, every fist is out where a target stands when the hit comes, every sound and
    effect exists in its enemy's own bank or pack, and Doom's thrust and Roulette's faces are where they should be.
@@ -31,7 +31,7 @@ import gen_skills  # noqa: E402
 _local = ROOT / "tools" / "build-config.local.json"
 CONFIG = json.loads(_local.read_text(encoding="utf-8-sig")) if _local.exists() else {}
 EXES = [os.path.join(CONFIG[k], "End", "Binaries", "Win64", "ff7rebirth_.exe") for k in ("GameRoot", "OtherGameRoot") if CONFIG.get(k)]
-SAVE_TEST = ROOT / "build" / "native" / "Release" / "save_test.exe"
+SAVE_TEST = ROOT / "build" / "native" / "save_test.exe"
 RULE_TEST = SAVE_TEST.with_name("rule_test.exe")
 BLOCK = 0x10
 RECORDS, RECORD, ITEM_AT, OWNER_AT = 0xBFA58, 32, 4, 0x11
@@ -206,8 +206,9 @@ def main():
             report("save_test (native save.hpp) on 4 library saves", code == 0, out.strip())
 
     if RULE_TEST.exists():
-        code, out = run([str(RULE_TEST)] + exes)
-        report(f"rule_test (Goblin Beatdown's rule, its detour, {len(exes)} executable(s))", code == 0, "" if code == 0 else out.strip())
+        for argument in [[]] + [[e] for e in exes]:
+            code, out = run([str(RULE_TEST)] + argument)
+            report("rule_test " + (argument[0] if argument else "(Goblin Beatdown's rule, the settings)"), code == 0, "" if code == 0 else out.strip())
     else:
         report("rule_test", None, "not built")
 

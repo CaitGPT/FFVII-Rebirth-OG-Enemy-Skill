@@ -13,7 +13,8 @@ prizes for Chadley's Biological Intel fights. The owner wanted the old way back,
 
 | Tool | Used for |
 | --- | --- |
-| UE4SS 3.0.1 | Loading our C++ mod into the game and calling the game's functions |
+| UE4SS 3.0.1 | Loading our C++ mod into the game and calling the game's functions, up to version 1.1.0 |
+| Our mod base | The same without UE4SS, since version 1.2.0 |
 | Our game harness | Loading saves, fighting, opening menus and taking screenshots in the real game |
 | Simulator Upgrade's Custom Training | A fight against any enemy we choose |
 | Chapter Select Plus | Going straight to a boss |
@@ -126,6 +127,15 @@ installed, we had the same crash in the same menu a few minutes later.
 So the mod no longer brings files of its own for these. It waits until the game has loaded its tables, whoever they came from, and adds our rows to
 them in memory. The animations go in the same way. A test compares the result with the files we used to ship: the same, down to the last
 value.
+
+## Without UE4SS
+
+Up to version 1.1.0 a player had to install UE4SS and our fix for it first. Most of what UE4SS did for this mod is small: start it, find an object by
+its path, call a function by its name, and tell it when a function runs. We wrote a library that does those things for all our mods, and moved this one
+onto it. The skills, the rows and the animations didn't change.
+
+Our own copies of the same tools went away with it: the pattern search, the hooks and the check for the game's thread. The mod has no locks any more
+either, because nearly all of it now runs on the game's own thread.
 
 ## Try it yourself
 

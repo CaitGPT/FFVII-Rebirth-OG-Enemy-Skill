@@ -7,9 +7,8 @@ Steam), the game's tables, 500 save files and the running game. [GAME-TEST.md](G
 
 | File | Does |
 | --- | --- |
-| `native/src/dllmain.cpp` | The UE4SS C++ mod: the log, the settings, the test-only switch |
-| `native/src/sites.hpp`, `scan.hpp` | Finds the three game functions by byte pattern in the running game |
-| `native/src/game_thread.hpp` | Tells the game thread from the others (from Mastering Materia) |
+| `native/src/dllmain.cpp` | The mod's start, the settings, the test-only switch |
+| `native/src/sites.hpp` | The byte patterns the game's functions are found by |
 | `native/src/learn.hpp` | Watches hits, checks the holder, calls the game's learn routine |
 | `native/src/save.hpp` | Reads who has the Materia equipped and the learned list from the save block (read only) |
 | `native/src/skills.hpp` | Generated from `data/skills.json` by `tools/gen_skills.py` |
@@ -17,6 +16,18 @@ Steam), the game's tables, 500 save files and the running game. [GAME-TEST.md](G
 | `data/og-enemy-skill.json` | The new skills' table rows, as a DataBuilder spec |
 | `tools/Build-OGEnemySkillPak.ps1` | Builds those rows into the pak `OGEnemySkill_P`, and installs or removes it |
 | `tools/DataBuilder/` | Our table reader and writer (copied from FFVII-Modding, `SOURCE.txt` says which commit) |
+
+## Without UE4SS
+
+Versions up to 1.1.0 were UE4SS C++ mods. Since 1.2.0 the mod is one DLL, `End\Mods\OGEnemySkill\OGEnemySkill.mod.dll`, built on our mod base, a library that
+finds the game's objects, calls its functions and hooks them. A small `d3d9.dll` beside the game's EXE loads it: the game asks Windows for a file of
+that name at start, and this one passes every call on to Windows' own.
+
+- **Before the game's own code** the mod looks for its functions, on a thread of its own, and reads `rows.bin` and the settings.
+- **In the first frame** it sets its hooks: the hit event, the end of a fight, the damage formula and the text lookup.
+- **Every frame** it does what is waiting: a skill to learn, a Doom to put on or take off, rows and animations to add.
+
+If UE4SS is there for other mods, both run side by side. The mod switches its own old version off, because the two would do everything twice.
 
 ## Where the game keeps learned skills
 
@@ -42,10 +53,10 @@ Biological Intel reward.
 
 ## Seeing the hit
 
-Every hit of a fight calls the battle scene's `OnTakeDamage` event through `ProcessEvent`. Its parameters name the
+Every hit of a fight calls the battle scene's `OnTakeDamage` event. Its parameters name the
 attacker, the character hit and the ability (`AbilityId`, a BattleAbility row name such as `EN2216_00_MindBlast`).
 Enemy abilities that target the enemy itself arrive the same way, with 0 damage. The mod compares the ability's name
-with a table of the enemies' abilities, one integer compare per `ProcessEvent` call when it is not a hit.
+with a table of the enemies' abilities.
 
 Many hits arrive with no ability name (`AbilityId` None), only the damage row in `DamageSourceID`: missiles, blasts, areas. Seen
 in the game on 2026-12-22: the Bomb's Self-Destruct (`EN2015_00_AtkBomb01`), the Pastel Amphidex's song, the Deathwheel's missiles,
@@ -65,8 +76,8 @@ For a matching hit, on the game thread:
 ## Finding the functions
 
 No addresses are stored. Each function is found by a byte pattern that must match exactly once in the executable's
-code; unknown displacements are wildcards. If any pattern fails, the mod stays off and says why in its log.
-`tools/check_patterns.py` checks them offline.
+code; unknown displacements are wildcards. If one of the first three fails, the mod stays off; without one of the others only its part
+does. The log says which. `tools/check_patterns.py` checks them offline.
 
 | Function | Pattern start |
 | --- | --- |
@@ -99,8 +110,8 @@ when Combat Settings looked them up. Since 1.0.1 the pak holds only new files, a
   block with the game's rows and ours, checks that every key is found through its bucket, and gives the table asset the new block. The old one stays, so
   nothing that still points into it breaks. The columns are matched by name; if one is missing or of another type, the table is left alone and the
   log says so.
-- **When.** The game registers its core tables once at start-up and then builds its own lists from them. The mod takes over that routine (pattern `4D 85 C0 0F 84
-  CE 04 00 00`) to add the rows just before it. If the mod starts later than that, it adds them at once. Both orders happen: the first on our Epic copy, the
+- **When.** The game registers its core tables once at start-up and then builds its own lists from them. The mod hooks that routine
+  to add the rows just before it. If the mod starts later than that, it adds them at once. Both orders happen: the first on our Epic copy, the
   second on our Steam copy.
 - **Animations** (`animset.hpp`). The game looks an animation up by name in the character's motion set each time it plays one. The 63 clips are loaded once after
   start-up and kept. Twice a second the mod looks whether a party member's set has been loaded, and adds our nine entries to its map.

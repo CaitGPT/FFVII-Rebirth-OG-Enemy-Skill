@@ -1,57 +1,23 @@
 cmake_minimum_required(VERSION 3.22)
-# OG Enemy Skill, built against the installed UE4SS v3.0.1 (c0a8d4c) interface. Use Build.ps1.
-set(TARGET OGEnemySkill)
-project(${TARGET} LANGUAGES CXX)
+# OG Enemy Skill. Use Build.ps1. MOD_BASE: the Rebirth mod base, compiled into the DLL.
+project(OGEnemySkill LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded")
+add_subdirectory("${MOD_BASE}" modbase EXCLUDE_FROM_ALL)
+add_library(OGEnemySkill SHARED "src/dllmain.cpp")
+target_include_directories(OGEnemySkill PRIVATE "${MOD_BASE}/third_party")
+target_link_libraries(OGEnemySkill PRIVATE rebirth_mod_base)
+target_compile_options(OGEnemySkill PRIVATE /W4)
+set_target_properties(OGEnemySkill PROPERTIES OUTPUT_NAME "OGEnemySkill.mod")
+rebirth_relink_helper(OGEnemySkill)   # OGEnemySkill-reLink.dll: reLink starts the mod through it
 
-add_library(${TARGET} SHARED "src/dllmain.cpp")
-target_compile_features(${TARGET} PRIVATE cxx_std_23)
-set_property(TARGET ${TARGET} PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")
-target_compile_definitions(${TARGET} PRIVATE
-    UE_GAME UE_BUILD_SHIPPING PLATFORM_WINDOWS PLATFORM_MICROSOFT
-    OVERRIDE_PLATFORM_HEADER_NAME=Windows UBT_COMPILED_PLATFORM=Win64
-    UNICODE _UNICODE NOMINMAX)
-if(NOT EXISTS "${INSTALLED_INTERFACE}/UE4SS/include/Mod/CppUserModBase.hpp")
-    message(FATAL_ERROR "The installed c0a8d4c mod interface is required; use Build.ps1")
-endif()
-target_include_directories(${TARGET} BEFORE PRIVATE
-    "${INSTALLED_INTERFACE}/UE4SS/include"
-    "${INSTALLED_INTERFACE}/deps/first/String/include")
-target_include_directories(${TARGET} PRIVATE
-    "${UE4SS_SOURCE}/UE4SS/include"
-    "${UE4SS_SOURCE}/deps/first/LuaMadeSimple/include"
-    "${UE4SS_SOURCE}/deps/first/LuaRaw/include"
-    "${UE4SS_SOURCE}/deps/first/File/include"
-    "${UE4SS_SOURCE}/deps/first/DynamicOutput/include"
-    "${UE4SS_SOURCE}/deps/first/Input/include"
-    "${UE4SS_SOURCE}/deps/first/Helpers/include"
-    "${UE4SS_SOURCE}/deps/first/Function/include"
-    "${UE4SS_SOURCE}/deps/first/Constructs/include"
-    "${UE4SS_SOURCE}/deps/first/ASMHelper/include"
-    "${ZYDIS_SOURCE}/include"
-    "${ZYDIS_SOURCE}/dependencies/zycore/include"
-    "${IMGUI_SOURCE}"
-    "${IMGUI_TEXT_EDIT_SOURCE}"
-    "${UEPSEUDO_SOURCE}/include"
-    "${UEPSEUDO_SOURCE}/generated_include"
-    "${UEPSEUDO_SOURCE}/include/Unreal"
-    "${UEPSEUDO_SOURCE}/include/Unreal/Core")
-target_link_libraries(${TARGET} PRIVATE "${UE4SS_IMPORT_LIB}")
-set_target_properties(${TARGET} PROPERTIES OUTPUT_NAME "main")
-
-# Offline check of the save reading (who holds Enemy Skill, the learned list) on real save files (native/test); not shipped.
-add_executable(save_test "test/save_test.cpp")
-target_compile_features(save_test PRIVATE cxx_std_20)
-target_compile_definitions(save_test PRIVATE NOMINMAX)
-
-# Offline check of Goblin Beatdown's rule and its detour (native/test); not shipped.
-add_executable(rule_test "test/rule_test.cpp")
-target_compile_features(rule_test PRIVATE cxx_std_20)
-target_compile_definitions(rule_test PRIVATE NOMINMAX)
-
-# Offline check of the rows added to the game's tables in memory (native/test, tests/tables_check.py); not shipped.
-add_executable(tables_test "test/tables_test.cpp")
-target_compile_features(tables_test PRIVATE cxx_std_20)
-target_compile_definitions(tables_test PRIVATE NOMINMAX)
-add_executable(animset_test "test/animset_test.cpp")
-target_compile_features(animset_test PRIVATE cxx_std_20)
-target_compile_definitions(animset_test PRIVATE NOMINMAX)
+# Offline checks (native/test, run by tests/test_offline.py); not shipped.
+# save_test: who holds Enemy Skill and the learned list, on real save files. rule_test: Goblin Beatdown's rule, the settings, and what the
+# mod reads from the game's code. tables_test (tests/tables_check.py) and animset_test: what the mod adds to the game's tables and motion sets.
+foreach(test save_test tables_test animset_test rule_test)
+    add_executable(${test} "test/${test}.cpp")
+    target_compile_definitions(${test} PRIVATE NOMINMAX)
+    target_compile_options(${test} PRIVATE /utf-8)
+endforeach()
+target_include_directories(rule_test PRIVATE "${MOD_BASE}/third_party" "${MOD_BASE}/src")
+target_link_libraries(rule_test PRIVATE rebirth_mod_base)

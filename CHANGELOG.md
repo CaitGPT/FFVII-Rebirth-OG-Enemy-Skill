@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.0
+
+- The mod no longer needs UE4SS. It starts with the game by itself, and works with or without UE4SS installed.
+- With reLink 2.1 or later, the mod can be switched off in Options > Mods, from the next start on. Without reLink it starts by itself as before.
+- The mod and its log are now in `End\Mods\OGEnemySkill`. The old version in the UE4SS folder is switched off at the first start.
+- Fixed: with When to Learn set to After battle, most fights taught nothing. At once, the default, was not affected.
+- The game's own loading can get stuck, rarely, on a black screen. The mod repairs that fault on game version 1.005.
+- To update, extract the new zip over the old version. If a message asks for it, start the game once more.
+
 ## 1.1.0
 
 - Zack and Sephiroth, for players whose other mods put them in the party: they use the eight new skills, with animations of their own, and an

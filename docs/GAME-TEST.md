@@ -4,6 +4,8 @@ The mod was tested in the running game, version 1.005, through our harness, whic
 when the screen showed the result; the mod's log and the game's own numbers were compared with it. Ordinary enemies came from Custom
 Training in our Simulator Upgrade mod, bosses through our Chapter Select Plus. Constant Max HP was on and Constant Max Damage off.
 
+Version 1.2.0, the one without UE4SS, is at the end. The other results are from 1.0.0 to 1.1.0, which ran in UE4SS.
+
 ## Results (2026-12-21 and 22)
 
 | What | Steam | Epic |
@@ -16,6 +18,7 @@ Training in our Simulator Upgrade mod, bosses through our Chapter Select Plus. C
 | Settings page with reLink 2.0.3: a change with the keyboard and one with the pad, both in effect within two seconds | Pass | reLink not installed |
 | The enemies' own sounds in every new skill (below) | Pass | Pass (Beta, Trine, Doom) |
 | Beside Junon Colosseum, Simulator Upgrade, No Popups and Battle Meters | not tried | Pass |
+| Beside Remake Weapons 1.3 and Remake Armor 1.2, on UE4SS 3.0.1 and 4.0.0: their gear stays in the equipment lists and in Set Materia | Pass | not tried |
 
 **Doom by ATB**, on Steam, against bosses that resist death:
 
@@ -66,7 +69,7 @@ The rows add 16 ms to the start of the game, once. The 63 animations take 0.1 to
 
 - Learning Sonic Boom, Mind Blast, Soothing Breeze and Gorgon Shield from their enemies. They did not use those skills while we watched,
   or we did not meet them.
-- `LearnTiming=After battle`, and a learn chance below 100, in the game.
+- A learn chance below 100, in the game. (`LearnTiming=After battle` did not work before 1.2.0; see below.)
 - The skills on slopes, and Cait Sith on his Moogle.
 - Japanese on the screen, and the other languages.
 - A 3-bar Doom at its full 99,999 against a boss with that much HP left, and Doom with Genji Gloves.
@@ -92,3 +95,36 @@ Some hits on Titan did no damage to its HP: its barrier, Earthen Aegis, was up.
 
 Not tried: Epic, a hit on Zack that teaches, Sephiroth's winged form, and putting the two in the party with Party Mod Manager's own menu. In an earlier
 test of another mod its option lists crashed the game on our PC, with that mod switched off as well; we don't know why.
+
+## 1.2.0 without UE4SS (2026-12-25 to 28)
+
+The fights in the table ran beside UE4SS 3.0.1, because our harness read the game through it. On 27 December we repeated the main steps without
+UE4SS, together with our other mods. Steam: a skill learned from an enemy's hit, shown in the list, used, and it lands. Epic: the same with Goblin Beatdown, learned by
+a test file instead of a hit. The released file differs from that build in how reLink starts it and in its log. We started it on both stores, and on Steam also with
+reLink 2.2.0 and beside UE4SS 4.0.0, and did not repeat the skills.
+
+| What | Steam | Epic |
+| --- | --- | --- |
+| Start to the title without UE4SS, and beside 4.0.0: the mod finds the game's code and adds its rows and animations | Pass | Pass |
+| Over 1.1.0: the first start still runs 1.1.0, switches it off and shows the message; the second runs 1.2.0 only | Pass | not tried |
+| All eight new skills cast by Cloud | Pass | Doom |
+| Cast by others | Tifa: Goblin Beatdown, Roulette. Zack and Sephiroth: Goblin Beatdown, Saturation Attack, Doom, Incinerate | Yuffie and Red XIII: Goblin Beatdown, Trine, Incinerate |
+| Goblin Beatdown's bonus | Cloud, x8: 3,240 on Titan's barrier | Yuffie, x8: a Deathwheel defeated |
+| Doom on a boss: the count, then one 9,999 at zero | Pass | the count |
+| Doom on an ordinary enemy (Sandspitter) | not tried | The count starts; the party beat it before zero |
+| Saturation Attack learned from a Deathwheel's missiles, at once, with the game's "Learned" | Pass | not tried |
+| The same with When to Learn on After battle: learned when the fight was left | Pass, after the fix below | Pass |
+| A change in the settings file while the game runs | Pass | Pass |
+| Settings page in reLink 2.1.0, one change with the keyboard and two with the pad | Pass | not tried |
+| Beside Cloud Unleashed: Set Shortcuts, the whole abilities list; Goblin Beatdown put on a shortcut | Pass | not tried |
+| Beside Party Mod Manager and the Combat Fix: Zack's and Sephiroth's animations | Pass | not tried |
+| Beside Junon Colosseum, Simulator Upgrade, No Popups and Battle Meters | not tried | Pass |
+| Beside Remake Weapons 1.3 and Remake Armor 1.2, on UE4SS 3.0.1 and 4.0.0: their gear stays in the equipment lists and in Set Materia | Pass | not tried |
+
+**Fault found: After battle.** Up to 1.1.0 the mod waited for an event of the battle scene that ordinary fights never send, so nothing was learned. 1.2.0 asks
+the game twice a second, only while a skill is waiting, whether the fight is over.
+
+**Cost**, on Steam: 30 fps in the field and in a fight, and no stall over 50 ms. This time we did not measure without the mod as well.
+
+Not tried in 1.2.0: a skill beside UE4SS 4.0.0; reLink on Epic; Linux or Steam Deck; an ordinary enemy dying of Doom at zero; a fight ended by winning, with After battle; learning
+an enemy's support skill; skills cast by Barret, Aerith and Cait Sith.

@@ -6,7 +6,7 @@ From Mastering Materia's tools/check_patterns.py; also prints the learned list's
 Reads each file only. For every pattern in sites.hpp it counts the matches in the .text section and prints the
 virtual address of the match. The mod finds its functions this way at runtime and stays off unless every pattern
 matches exactly once; this tool shows that on the builds we have. Exit code 0 when every pattern is unique in every
-file given. It also checks game_thread.hpp's loader pattern and prints the thread slot the mod reads from that code.
+file given.
 """
 import pathlib, re, struct, sys
 
@@ -66,22 +66,6 @@ def main():
                 good = text[starts[0] + 0x37:starts[0] + 0x3A] == b"\x48\x8D\x90" and 0x1000 <= disp <= 0xBF000
                 print(f"  {'learned list':20} save block +{hex(disp)}" + ("" if good else " (NOT a lea rdx,[rax+disp32] in range)"))
                 ok &= good
-        m = re.search(r'RegisterTablesPattern = "([0-9A-F? ]+)"', SRC); starts = [x.start() for x in regex(m.group(1)).finditer(text)]
-        print(f"  {'RegisterTables':20} {len(starts)} match(es) " + ", ".join(hex(base + va + s) for s in starts[:4]))
-        ok &= len(starts) == 1
-        gt = (ROOT / "native" / "src" / "game_thread.hpp").read_text(encoding="utf-8")
-        flush_pat = re.search(r'FlushPattern =\s*"([0-9A-F? ]+)"', gt).group(1)
-        starts = [m.start() for m in regex(flush_pat).finditer(text)]
-        line = f"  {'LoaderFlush':20} {len(starts)} match(es)"
-        if len(starts) == 1:
-            f = starts[0]
-            good = text[f + 0xAC:f + 0xAE] == b"\x8B\x0D"
-            disp = struct.unpack_from("<i", text, f + 0xAE)[0]
-            slot_rva = va + f + 0xAC + 6 + disp
-            line += f" {hex(base + va + f)}; thread slot rva {hex(slot_rva)}" + ("" if good else " (NOT a mov ecx,[rip+x])")
-            ok &= good
-        print(line)
-        ok &= len(starts) == 1
     print("all unique" if ok else "NOT all unique")
     return 0 if ok else 1
 

@@ -3,9 +3,10 @@
   "id": "caitgpt.ogEnemySkill",
   "name": "OG Enemy Skill",
   "description": "The Enemy Skill Materia learns by being hit, as in the 1997 game. Changes take effect within two seconds.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "author": "CaitGPT",
   "config": { "file": "OGEnemySkill.ini", "section": "EnemySkill" },
+  "management": { "type": "native", "phase": "preMount", "adapter": "dualMode", "binary": "OGEnemySkill-reLink.dll" },
   "settings": [
     { "id": "learnChance", "key": "LearnChance", "label": "Chance to Learn", "help": "The chance, in percent, to learn a skill when an enemy hits you with it.", "min": 0, "max": 100, "step": 10, "default": 100, "apply": "live" },
     { "id": "learnTiming", "key": "LearnTiming", "label": "When to Learn", "help": "At once: at the moment of the hit. After battle: when the fight ends.", "choices": ["At once", "After battle"], "default": "At once", "apply": "live" },

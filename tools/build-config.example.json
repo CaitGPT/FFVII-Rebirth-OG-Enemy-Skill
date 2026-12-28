@@ -1,8 +1,5 @@
 {
-  "cmake": "C:\\path\\to\\cmake.exe (native build)",
-  "python": "C:\\path\\to\\python.exe (native build)",
-  "ue4ssWork": "C:\\path\\to\\the UE4SS 3.0.1 source work folder (native build)",
-  "telemetryExporter": "C:\\path\\to\\ff7r-telemetry-exporter (native build: Prepare-InstalledUe4ssInterface.py)",
+  "vcvars": "optional: C:\\path\\to\\vcvars64.bat (native build, when Build.ps1 doesn't find Visual Studio itself)",
   "GameRoot": "C:\\path\\to\\a FINAL FANTASY VII REBIRTH 1.005 folder (pak build: container header, UnrealReZen --game-dir)",
   "VanillaRoot": "C:\\path\\to\\the game's exported tables: a folder containing End\\Content\\DataObject\\Resident (pak build)",
   "AnimWork": "C:\\path\\to\\a folder for everything made from the game's animations (docs\\ANIMATION-RESEARCH.md)",

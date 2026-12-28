@@ -1,19 +1,18 @@
-// Offline check of Goblin Beatdown's rule and its detour (not shipped): rule_test [<ff7rebirth_.exe> ...]
+// Offline check of Goblin Beatdown's rule and of what the mod reads from the game's code (not shipped): rule_test [<ff7rebirth_.exe>]
 //
-// 1. A stand-in damage formula that starts with the same instructions as the game's (5 bytes moved by the detour) is
-//    taken over by the real detour and rule. Punches are thrown ahead, behind, level and with no HP to read; every
-//    result, argument and the row's Power afterwards are checked, then again from several threads at once.
-// 2. For each game executable given: maps it (nothing in it runs) and checks that the code behind the game's own
-//    GetPower, GetHitBonusParameter and GetHPPercent gives the offsets the rule reads, and that the detour can be
-//    written over both functions the patterns find.
+// Without a file: a stand-in damage formula behind the real rule. Punches are thrown ahead, behind, level and with no HP to read; every
+// result, argument and the row's Power afterwards are checked, then again from several threads at once. Then the settings file.
+// With a game executable: maps it (nothing in it runs) and checks that the mod's search finds everything, that the code behind the game's own
+// GetPower, GetHitBonusParameter and GetHPPercent gives the offsets the rule reads, that the three functions the mod takes over can be hooked, and
+// that the game registers the functions the mod calls by name.
 #include <cstdio>
 #include <algorithm>
 #include <iterator>
 #include <thread>
 #include <vector>
 
-#include "../src/detour.hpp"
-#include "../src/rule.hpp"
+#include <internal.h>
+#include "../src/beatdown.hpp"
 #include "../src/settings.hpp"
 #include "../src/sites.hpp"
 
@@ -48,75 +47,44 @@ static float Throw(Row* row, Chara* a, Chara* b)
     return d;
 }
 
-// The natives registered under a name in a mapped executable (pairs of name pointer, function pointer).
-static std::vector<const uint8_t*> Natives(const uint8_t* base, size_t size, const char* name)
-{
-    std::vector<const uint8_t*> out;
-    const size_t n = std::strlen(name) + 1;
-    for (size_t i = 1; i + n < size; ++i) {
-        if (base[i - 1] || base[i] != uint8_t(name[0]) || std::memcmp(base + i, name, n)) continue;
-        const uint64_t at = uint64_t(base + i);
-        for (size_t k = 0; k + 16 <= size; k += 8)
-            if (*reinterpret_cast<const uint64_t*>(base + k) == at) {
-                const auto* f = *reinterpret_cast<const uint8_t* const*>(base + k + 8);
-                if (f > base && f < base + size) out.push_back(f);
-            }
-    }
-    return out;
-}
-
 static void Executable(const char* path)
 {
     std::printf("%s\n", path);
-    const HMODULE m = LoadLibraryExA(path, nullptr, DONT_RESOLVE_DLL_REFERENCES);
-    if (!m) { Check(false, "the executable maps"); return; }
-    const auto* base = reinterpret_cast<const uint8_t*>(m);
-    const auto* nt = reinterpret_cast<const IMAGE_NT_HEADERS64*>(base + reinterpret_cast<const IMAGE_DOS_HEADER*>(base)->e_lfanew);
-    size_t size = 0;   // sections up to the last readable one
-    const auto* s = IMAGE_FIRST_SECTION(nt);
-    std::vector<uint8_t> dummy;
-    for (unsigned i = 0; i < nt->FileHeader.NumberOfSections; ++i, ++s)
-        if (!std::strncmp(reinterpret_cast<const char*>(s->Name), ".rdata", 6) || !std::strncmp(reinterpret_cast<const char*>(s->Name), ".data", 6))
-            size = std::max<size_t>(size, s->VirtualAddress + std::min(s->Misc.VirtualSize, s->SizeOfRawData));
-    uint32_t power = 0, marker = 0;
-    bool hp = false;
-    for (const uint8_t* f : Natives(base, size, "GetPower")) if (!power) power = Beatdown::FieldOf(f);
-    for (const uint8_t* f : Natives(base, size, "GetHitBonusParameter")) if (!marker) marker = Beatdown::FieldOf(f);
-    for (const uint8_t* f : Natives(base, size, "GetHPPercent")) hp = hp || Beatdown::HpCalls(f);
-    std::printf("     Power +0x%x, marker +0x%x, HP +0x%x of +0x%x, battle object at +0x%llx\n", power, marker, Beatdown::hp_at, Beatdown::hp_max_at,
-                (unsigned long long)(Beatdown::battle_of - uintptr_t(base)));
-    Check(power == 0x2B8 && marker == 0x29C && hp && Beatdown::hp_at == 0xA8 && Beatdown::hp_max_at == 0xB0, "offsets read from the game's code");
-    Sites::base = uintptr_t(base);
-    int a = 0, b = 0;
-    const uintptr_t f = Sites::Find(Sites::DamageFormulaPattern, &a), t = Sites::Find(Sites::TextLookupPattern, &b);
-    Check(a == 1 && b == 1, "damage formula and text by key found once each");
-    if (!f || !t) return;
-    Detour::page = nullptr;    // a new page near this module
-    Detour::slot_count = 0;
-    const uint8_t next_f = base[f + 5], next_t = base[t + 5];
-    const bool done = Detour::Prepare(Sites::base + f, Sites::DamageFormulaSteal) && Detour::Prepare(Sites::base + t, Sites::TextLookupSteal) &&
-                      Detour::Commit(Sites::base + f, &Impl, Sites::DamageFormulaSteal) && Detour::Commit(Sites::base + t, &Impl, Sites::TextLookupSteal);
-    Check(done && base[f] == 0xE9 && base[t] == 0xE9 && base[f + 5] == next_f && base[t + 5] == next_t,
-          "both functions can be taken over; the instruction after the moved ones is untouched");
+    rb::exe = reinterpret_cast<uintptr_t>(LoadLibraryExA(path, nullptr, DONT_RESOLVE_DLL_REFERENCES));
+    if (!rb::exe) { Check(false, "the executable maps"); return; }
+    rebirth_addr::bind_module(rb::exe);
+    Check(Sites::Find(), "the functions the mod needs, and the learned list");
+    Beatdown::Resolve(rb::exe);
+    std::printf("     Power +0x%x, marker +0x%x, HP +0x%x of +0x%x, battle object at +0x%llx\n", Beatdown::power_at, Beatdown::marker_at, Beatdown::hp_at, Beatdown::hp_max_at,
+                (unsigned long long)(Beatdown::battle_of - rb::exe));
+    Check(Beatdown::ready && Beatdown::power_at == 0x2B8 && Beatdown::marker_at == 0x29C && Beatdown::hp_at == 0xA8 && Beatdown::hp_max_at == 0xB0, "offsets read from the game's code");
+    for (const auto i : {Sites::RegisterTables, Sites::DamageFormula, Sites::TextLookup}) {
+        const rb::Site& s = Sites::sites[i];
+        void* original = nullptr;
+        const auto* code = reinterpret_cast<const uint8_t*>(s.at);
+        Check(s.at && rb::Hook(s.name, s.at, reinterpret_cast<const void*>(&Impl), &original) && original && code[0] == 0xE9, s.name);
+    }
+    const auto battle = rebirth_addr::class_sites("EndBattleAPI"), kismet = rebirth_addr::class_sites("KismetSystemLibrary");
+    for (const char* f : {"GetCharaFromActorName", "GetPlayerCharacter", "GetPartyMembersIgnoreDead", "AddStatusChangeID", "HasStatusChangeID", "RemoveStatusChangeID",
+                          "GetBattleCharaSpec_DataTableID", "GetCharaSpecName"})
+        Check(bool(rebirth_addr::function(battle, f)), f);
+    Check(bool(rebirth_addr::function(kismet, "LoadAsset_Blocking")), "LoadAsset_Blocking");
 }
 
 int main(int argc, char** argv)
 {
-    // The stand-in formula: mov [rsp+8],rbx (as the game's), then on to Impl.
-    auto* code = static_cast<uint8_t*>(VirtualAlloc(nullptr, 0x1000, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE));
-    const uint8_t first[5] = {0x48, 0x89, 0x5C, 0x24, 0x08};
-    std::memcpy(code, first, 5);
-    Detour::AbsoluteJump(code + 5, &Impl);
-    game = reinterpret_cast<Beatdown::FormulaFn>(code);
+    if (argc > 1) {
+        Executable(argv[1]);
+        std::printf("%d failed\n", failed);
+        return failed ? 1 : 0;
+    }
     table[0xA8 / 8] = &Now;
     table[0xB0 / 8] = &Max;
-    Beatdown::resolve = [] {
-        Beatdown::power_at = 0x2B8; Beatdown::marker_at = 0x29C; Beatdown::hp_at = 0xA8; Beatdown::hp_max_at = 0xB0;
-        Beatdown::battle_of = uintptr_t(&BattleOf);
-        Beatdown::ready = true;
-    };
-    Beatdown::formula = reinterpret_cast<Beatdown::FormulaFn>(Detour::Prepare(uintptr_t(code), 5));
-    Check(Beatdown::formula && Detour::Commit(uintptr_t(code), reinterpret_cast<const void*>(&Beatdown::OnFormula), 5), "the stand-in formula is taken over");
+    Beatdown::power_at = 0x2B8; Beatdown::marker_at = 0x29C; Beatdown::hp_at = 0xA8; Beatdown::hp_max_at = 0xB0;
+    Beatdown::battle_of = uintptr_t(&BattleOf);
+    Beatdown::ready = true;
+    Beatdown::formula = &Impl;
+    game = &Beatdown::OnFormula;
 
     Row punch, other;
     punch.At(0x2B8) = other.At(0x2B8) = 300;
@@ -163,7 +131,6 @@ int main(int argc, char** argv)
         v = Ini::Parse("LearnChance=200\nGoblinBeatdownBonus=0\nLearnTiming=later\nNonsense=1\n", notes);
         Check(v.chance == 100 && v.bonus == 8 && !v.after_battle && notes.find("learnchance=200") != std::string::npos && notes.find("nonsense") != std::string::npos, "bad values keep the defaults and are named");
     }
-    for (int i = 1; i < argc; ++i) Executable(argv[i]);
     std::printf("%d failed\n", failed);
     return failed ? 1 : 0;
 }

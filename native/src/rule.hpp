@@ -1,4 +1,4 @@
-// OG Enemy Skill: Goblin Beatdown's rule without UE4SS, so native/test/rule_test.cpp can run it. beatdown.hpp explains it.
+// OG Enemy Skill: Goblin Beatdown's rule on its own, so native/test/rule_test.cpp can run it. beatdown.hpp explains it.
 #pragma once
 #include <Windows.h>
 #include <atomic>
@@ -55,8 +55,6 @@ namespace OGEnemySkill::Beatdown
             return hp_max_at < 0x1000 && hp_at < 0x1000 && hp_at != hp_max_at;
         } __except (1) { return false; }
     }
-    inline std::once_flag resolved;
-    inline void (*resolve)() = nullptr;   // beatdown.hpp: finds the reflected functions the offsets are read from
 
     // ---- The damage formula ----
     using FormulaFn = void(__fastcall*)(void*, uint8_t*, void*, void*, void*, void*, void*);
@@ -127,7 +125,6 @@ namespace OGEnemySkill::Beatdown
     }
     inline void __fastcall OnFormula(void* result, uint8_t* accessor, void* attacker, void* target, void* a5, void* a6, void* a7)
     {
-        std::call_once(resolved, resolve);
         uint8_t* row = nullptr;
         if (ready && Ours(accessor, &row)) Punch(result, accessor, row, attacker, target, a5, a6, a7);
         else formula(result, accessor, attacker, target, a5, a6, a7);
